@@ -15,20 +15,25 @@ App para iOS de ambientes sonoros lo-fi: música tranquila mezclada con sonidos 
 
 ## Estado actual
 
-- **Funciona:** pestaña **Música** con las 5 canciones del prototipo y buscador; pestaña **Favoritos**; detalle de cada canción con botón de favorito. Los favoritos se guardan en el teléfono.
-- **Pendiente:** reproducción de audio, mezcla de capas ambientales, temporizador, plantillas, pantallas del diseño y assets reales.
+El alcance de la primera versión lo define el PRD del equipo (*PRD · Primera entrega continua*).
+
+- **Listo:** modelos del PRD (Canción, Vinilo, Temporizador, Ambiente y Plantilla) y las cuatro pantallas como estructura: **Inicio** y **Habitación Lo-Fi** en pestañas; **Creación** se abre desde Inicio y **Configuración de plantilla** desde Habitación. Dentro de Creación, la lista de las 5 canciones del prototipo con buscador.
+- **Pendiente:** reproducción de música y de capas ambientales, temporizador, guardado de plantillas, contenido de las pantallas, usuario y assets reales.
 
 ## Estructura
 
 ```text
 Sonora/
-├── MyApp.swift, ContentView.swift   # Arranque y pestañas
+├── MyApp.swift, ContentView.swift   # Arranque y pestañas Inicio / Habitación
 ├── Models/
 │   ├── Track.swift                  # Canción y catálogo de 5 pistas
+│   ├── Vinyl.swift                  # Vinilo: apariencia del disco
+│   ├── FocusTimer.swift             # Temporizador e intervalos
+│   ├── Ambience.swift               # Ambiente: capa de sonido y volumen
+│   ├── Template.swift               # Plantilla y propósito
 │   └── Asset.swift                  # Registro de assets: local o API
 ├── ViewModels/TrackListViewModel.swift
-├── Stores/FavoriteStores.swift      # Favoritos en UserDefaults
-├── View/                            # Pantallas y componentes
+├── View/                            # Inicio, Habitación, Creación, Configuración y componentes
 ├── Assets.xcassets/                 # Imágenes y colores (Marca/, Ilustraciones/, Colores/)
 └── Resources/                       # Audio, fuentes y GIF
 docs/

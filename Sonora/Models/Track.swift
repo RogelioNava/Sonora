@@ -12,6 +12,7 @@ struct Track: Identifiable, Hashable {
     let title: String
     let artist: String
     let duration: Int // segundos
+    var volume = 1.0  // 0…1
 
     var formattedDuration: String {
         Duration.seconds(duration).formatted(.time(pattern: .minuteSecond))

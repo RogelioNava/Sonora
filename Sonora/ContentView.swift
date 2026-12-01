@@ -1,19 +1,16 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var viewModel = TrackListViewModel()
-    @StateObject private var favoriteStore = FavoriteStores()
-
     var body: some View {
         TabView {
-            TrackListView(viewModel: viewModel, favoriteStore: favoriteStore)
+            HomeView()
                 .tabItem {
-                    Label("Música", systemImage: "music.note.list")
+                    Label("Inicio", systemImage: "house")
                 }
 
-            FavoriteView(viewModel: viewModel, favoriteStore: favoriteStore)
+            RoomView()
                 .tabItem {
-                    Label("Favoritos", systemImage: "heart")
+                    Label("Habitación", systemImage: "music.note.house")
                 }
         }
     }
