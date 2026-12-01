@@ -25,12 +25,13 @@ Sonora/
     │   ├── Musica/                  # Solo si la música se empaqueta
     │   ├── Ambiente/
     │   └── Avisos/
-    └── Fuentes/
+    ├── Fuentes/
+    └── Animaciones/                 # GIF
 ```
 
 La carpeta `Sonora/` está sincronizada con el target. Copia las entregas a las rutas indicadas y comprueba que aparezcan en Xcode. Conserva los editables, maestros de audio y licencias en la ubicación compartida de diseño y audio. En el repositorio guarda solo las entregas que utiliza la app. Nunca guardes claves de API en el repositorio ni en la app.
 
-**No requieren asset.** Se dibujan o animan en SwiftUI, como en el prototipo: los cuatro discos de vinilo (Medianoche, Salvia, Durazno, Cielo), los cuatro tintes del cuarto (Atardecer, Lluvia, Noche, Mañana), la lluvia animada sobre la escena, el giro del disco, el indicador de carga, las notas musicales y las hojas decorativas. Los iconos de controles usan SF Symbols. No uses GIF: `Image` de SwiftUI no los anima y ninguna de las fuentes de la sección 2 los ofrece.
+**No requieren asset.** Se dibujan o animan en SwiftUI, como en el prototipo: los cuatro discos de vinilo (Medianoche, Salvia, Durazno, Cielo), los cuatro tintes del cuarto (Atardecer, Lluvia, Noche, Mañana), la lluvia animada sobre la escena, el giro del disco, el indicador de carga, las notas musicales y las hojas decorativas. Los iconos de controles usan SF Symbols. Los GIF van en `Resources/Animaciones/` con el formato de [ASSETS.md](ASSETS.md).
 
 ## 2. Origen de los assets
 
