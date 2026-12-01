@@ -8,12 +8,11 @@
 import SwiftUI
 
 struct FavoriteView: View {
-    @ObservedObject var viewModel: ProductListViewModel
+    @ObservedObject var viewModel: TrackListViewModel
     @ObservedObject var favoriteStore: FavoriteStores
     
-    private var favoriteProducts: [Product] {
-        viewModel.products.filter { product in favoriteStore.contains(product)
-        }
+    private var favoriteTracks: [Track] {
+        viewModel.tracks.filter { track in favoriteStore.contains(track) }
     }
     
     var body: some View {
@@ -25,16 +24,14 @@ struct FavoriteView: View {
     
     @ViewBuilder
     private var content: some View {
-        if viewModel.state == .idle || viewModel.state == .loading {
-            LoadingProductView ()
-        } else if favoriteProducts.isEmpty {
-            ContentUnavailableView("Aun no tienes favoritos", systemImage: "heart")
+        if favoriteTracks.isEmpty {
+            ContentUnavailableView("Aún no tienes favoritos", systemImage: "heart")
         } else {
-            List (favoriteProducts) { product in
+            List (favoriteTracks) { track in
                 NavigationLink {
-                    ProductDetailView(product: product, favoriteStore: favoriteStore)
+                    TrackDetailView(track: track, favoriteStore: favoriteStore)
                 } label : {
-                    ProductRowView(product: product, isFavorite: true)
+                    TrackRowView(track: track, isFavorite: true)
                 }
                 
                 

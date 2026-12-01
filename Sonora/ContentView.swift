@@ -1,14 +1,14 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var viewModel = ProductListViewModel()
+    @StateObject private var viewModel = TrackListViewModel()
     @StateObject private var favoriteStore = FavoriteStores()
 
     var body: some View {
         TabView {
-            ProductListView(viewModel: viewModel, favoriteStore: favoriteStore)
+            TrackListView(viewModel: viewModel, favoriteStore: favoriteStore)
                 .tabItem {
-                    Label("Explorar", systemImage: "square.grid.2x2")
+                    Label("Música", systemImage: "music.note.list")
                 }
 
             FavoriteView(viewModel: viewModel, favoriteStore: favoriteStore)
@@ -16,7 +16,6 @@ struct ContentView: View {
                     Label("Favoritos", systemImage: "heart")
                 }
         }
-        .task { await viewModel.loadProductsIfNeeded() }
     }
 }
 

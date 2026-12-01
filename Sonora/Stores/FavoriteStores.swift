@@ -10,35 +10,36 @@ import Combine
 
 @MainActor
 final class FavoriteStores: ObservableObject {
-    @Published private(set) var favoriteProductIDs: Set<Int>
+    @Published private(set) var favoriteTrackIDs: Set<Int>
     
-    private let storageKey = "favoriteProductsIDs"
+    // Clave nueva: los IDs guardados eran de productos, no de canciones.
+    private let storageKey = "favoriteTrackIDs"
     
     private let userDefaults: UserDefaults
     
     init(userDefaults: UserDefaults = .standard){
         self.userDefaults = userDefaults
         let storedIDs = userDefaults.array(forKey: storageKey) as? [Int] ?? []
-        self.favoriteProductIDs = Set(storedIDs)
+        self.favoriteTrackIDs = Set(storedIDs)
     }
     
-    func contains(_ product: Product) -> Bool {
-        favoriteProductIDs.contains(product.id)
+    func contains(_ track: Track) -> Bool {
+        favoriteTrackIDs.contains(track.id)
     }
     
-    func toggle(_ product: Product){
-        if contains(product){
-            favoriteProductIDs.remove(product.id)
+    func toggle(_ track: Track){
+        if contains(track){
+            favoriteTrackIDs.remove(track.id)
         }
         else{
-            favoriteProductIDs.insert(product.id)
+            favoriteTrackIDs.insert(track.id)
         }
         
         save()
     }
     
     private func save(){
-        let sortedIDs = favoriteProductIDs.sorted()
+        let sortedIDs = favoriteTrackIDs.sorted()
         userDefaults.set(sortedIDs, forKey: storageKey)
     }
     

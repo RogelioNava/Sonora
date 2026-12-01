@@ -1,0 +1,116 @@
+# Sonora · Guía de assets para la demo iOS
+
+**Versión 2 · 1 de diciembre de 2026** · Sustituye a la versión del 30 de noviembre de 2026.
+
+Proyecto `Sonora.xcodeproj` · target `Sonora` · SwiftUI · iOS 27.0 mínimo.
+
+1. Abre el catálogo existente en Xcode y usa las rutas de esta guía.
+2. Define el origen de cada recurso con la sección 2 y completa el inventario con los originales o las exportaciones aprobadas. La [demo publicada](https://fir-author-95884995.figma.site/) sirve para comparar composición, nombres y recortes. El [prototipo de Figma Make](https://www.figma.com/make/ZsRG4GXhX3ACK9r2wArWVV/Dise%C3%B1a-la-app-Sonora?t=20pT7ho8wILaZWs8-1) es la referencia de contenido: de él salen las pistas, la paleta, las tipografías y las plantillas de ejemplo.
+3. Importa los archivos aprobados y comprueba el catálogo y el paquete. La coincidencia con la demo se confirma con las exportaciones aprobadas y su revisión registrada.
+
+## 1. Estructura en Xcode
+
+Rutas desde la carpeta que contiene `Sonora.xcodeproj`. Conserva `AccentColor.colorset` en el catálogo existente y crea cada grupo o carpeta al incorporar su primer recurso. En los grupos del catálogo, deja desactivado **Provides Namespace** para que SwiftUI encuentre los assets por su ID.
+
+```text
+Sonora/
+├── Assets.xcassets/
+│   ├── AccentColor.colorset/        # Existente
+│   ├── AppIcon.appiconset/          # Falta en el proyecto
+│   ├── Marca/
+│   ├── Ilustraciones/
+│   └── Colores/
+└── Resources/
+    ├── Audio/
+    │   ├── Musica/                  # Solo si la música se empaqueta
+    │   ├── Ambiente/
+    │   └── Avisos/
+    └── Fuentes/
+```
+
+La carpeta `Sonora/` está sincronizada con el target. Copia las entregas a las rutas indicadas y comprueba que aparezcan en Xcode. Conserva los editables, maestros de audio y licencias en la ubicación compartida de diseño y audio. En el repositorio guarda solo las entregas que utiliza la app. Nunca guardes claves de API en el repositorio ni en la app.
+
+**No requieren asset.** Se dibujan o animan en SwiftUI, como en el prototipo: los cuatro discos de vinilo (Medianoche, Salvia, Durazno, Cielo), los cuatro tintes del cuarto (Atardecer, Lluvia, Noche, Mañana), la lluvia animada sobre la escena, el giro del disco, el indicador de carga, las notas musicales y las hojas decorativas. Los iconos de controles usan SF Symbols. No uses GIF: `Image` de SwiftUI no los anima y ninguna de las fuentes de la sección 2 los ofrece.
+
+## 2. Origen de los assets
+
+| Fuente | Qué ofrece | Condiciones que afectan a Sonora | Uso en Sonora |
+| --- | --- | --- | --- |
+| [RuneLite · `AmbientSoundEffect`](https://static.runelite.net/runelite-api/apidocs/net/runelite/api/AmbientSoundEffect.html) | Interfaz Java del cliente RuneLite. Solo expone IDs internos de efectos y el plano del mapa. | No entrega archivos de audio. | **Descartada.** No sirve como fuente. |
+| [Jamendo API v3.0](https://developer.jamendo.com/v3.0) | Catálogo de música con licencia Creative Commons por pista. | [Términos](https://devportal.jamendo.com/api_terms_of_use): gratis solo para uso no comercial. Anuncios o cualquier ingreso cuentan como uso comercial, que requiere cotizar con licensing@jamendo.com. La app no puede estar diseñada para guardar contenido ni ofrecerlo sin conexión. Hay que acreditar al artista y a Jamendo, con enlace a la página de cada pista, y respetar la licencia CC de cada una. | Música **solo en streaming** y solo si la demo es no comercial. No se empaqueta. |
+| [Magnific API](https://docs.magnific.com/api-reference/music/search-music) | Música (`GET /v1/music`, con `file_url` y `download_url`) y efectos de sonido (`GET /v1/sound-effects` y `/download`, con categoría de ambiente). También imágenes, iconos y video. | Cada descarga trae una licencia según el plan. Uso comercial permitido; las licencias gratuitas exigen atribución. No se puede usar para logos ni identidad de marca. En apps, un recurso no puede ser un elemento independiente con el que el usuario interactúa directamente; debe ser parte de una composición mayor. El acceso por API requiere plan de pago. | Candidata para **capas ambientales, campanillas y música empaquetada**. Antes de empaquetar, confirma por escrito con Magnific que las capas que el usuario mezcla y activa están cubiertas. |
+| Arte propio del prototipo | Milo y Rincón Lo-Fi (`sonora-frog.png`, `sonora-room.png`). | Son identidad de la app: no pueden sustituirse por imágenes de Magnific, que prohíbe su uso como marca. | Confirmar autoría y permiso de uso comercial de ambas imágenes. |
+
+**Reglas para las descargas por API**
+
+- Descarga en desarrollo con un script local que lea la clave de una variable de entorno. Para música en streaming, la app consulta un servidor propio que guarda la clave; nunca la incluyas en el paquete.
+- Guarda junto al maestro la licencia o certificado de cada archivo descargado y enlázalo en su fila del inventario.
+- Cada recurso con atribución obligatoria aparece en **Acerca de Sonora**, con autor, fuente y enlace.
+
+## 3. Inventario de entrega
+
+Los IDs de esta tabla son los que usa la app. Los IDs de música son neutros para que cambiar la pista no obligue a cambiar el código: el título y el artista viven en los datos de la app. Al aprobar cada entrega, sustituye **Pendiente** por el enlace al original o a la exportación aprobada, la revisión, la autoría, la fuente (sección 2) y el permiso de uso. Completa en la misma fila las medidas, el recorte o la duración real y el formato final. Las duraciones del prototipo sirven como referencia.
+
+| Recurso y uso | Destino desde `Sonora/` | Especificación de entrega | Fuente, revisión y permiso |
+| --- | --- | --- | --- |
+| Ícono de la app | `Assets.xcassets/AppIcon.appiconset` | PNG de 1024 × 1024 px sin transparencia. El target aún no tiene ícono configurado. | Pendiente |
+| Milo · Bienvenida, Inicio, Ajustes, Acerca de, Mi cuenta y biblioteca vacía | `Assets.xcassets/Marca/marca_milo.imageset` | El original del prototipo mide 1024 × 1024 px y tiene fondo crema opaco, que se verá como un cuadro en modo nocturno. Entregar PNG con transparencia. Mayor uso: 225 pt en Inicio, que equivale a 675 px a 3×; el original alcanza. Las pantallas recortan con esquinas distintas: el recorte va en SwiftUI, no en el archivo. | Pendiente |
+| Rincón Lo-Fi · Reproductor y selector de cuarto | `Assets.xcassets/Ilustraciones/ilustracion_rincon_lofi.imageset` | JPEG sRGB. El original mide 1536 × 1024 px en PNG de 3.5 MB; convertir a JPEG. Mayor uso: ancho completo × 315 pt, unos 1320 × 945 px a 3×; el original alcanza. Los cuatro cuartos son esta misma imagen con tinte. | Pendiente |
+| Pista 1 · Lo-fi Beats (3:18) | `Resources/Audio/Musica/musica_01.m4a` | M4A/AAC si se empaqueta. Si viene de Jamendo, es streaming y no lleva archivo: registrar el ID de la pista en Jamendo. Confirmar el comportamiento al terminar. | Pendiente |
+| Pista 2 · Dreaming (3:12) | `Resources/Audio/Musica/musica_02.m4a` | Igual que la pista 1. | Pendiente |
+| Pista 3 · After Hours (3:44) | `Resources/Audio/Musica/musica_03.m4a` | Igual que la pista 1. | Pendiente |
+| Pista 4 · Willow & Rain (3:58) | `Resources/Audio/Musica/musica_04.m4a` | Igual que la pista 1. | Pendiente |
+| Pista 5 · Sunday Letters (4:12) | `Resources/Audio/Musica/musica_05.m4a` | Igual que la pista 1. | Pendiente |
+| Lluvia · Capa ambiental | `Resources/Audio/Ambiente/ambiente_lluvia.m4a` | Bucle. Registrar duración. | Pendiente |
+| Café · Capa ambiental | `Resources/Audio/Ambiente/ambiente_cafe.m4a` | Bucle. Registrar duración. | Pendiente |
+| Bosque · Capa ambiental | `Resources/Audio/Ambiente/ambiente_bosque.m4a` | Bucle. Registrar duración y confirmar si incluye pájaros. | Pendiente |
+| Viento · Capa ambiental | `Resources/Audio/Ambiente/ambiente_viento.m4a` | Bucle. Registrar duración. | Pendiente |
+| Vinilo · Capa ambiental | `Resources/Audio/Ambiente/ambiente_vinilo.m4a` | Bucle. Registrar duración. | Pendiente |
+| Campanillas · Alarma suave | `Resources/Audio/Avisos/aviso_campanillas.m4a` | M4A/AAC. Registrar duración. Suena una vez al vencer el temporizador si la alarma está activada. | Pendiente |
+| Lora · Títulos | `Resources/Fuentes/` | Pesos 400 a 700, de Google Fonts, licencia SIL Open Font License. | Pendiente |
+| DM Sans · Texto | `Resources/Fuentes/` | Pesos 400 a 700, de Google Fonts, licencia SIL Open Font License. | Pendiente |
+
+Las cinco pistas son las que usan las plantillas de ejemplo y las playlists listas del prototipo («Noche estrellada», por ejemplo, usa Dreaming y After Hours). Si la demo se queda con menos pistas, ajusta esos datos en la app.
+
+«Mañana tranquila» menciona Pájaros y las pantallas de mezcla ofrecen cinco capas. Confirma si esa referencia corresponde a Bosque. Si se aprueba una capa independiente, añade su fila.
+
+**Paleta** (un *Color Set* por función, con variantes *Any/Dark*, tomada del prototipo):
+
+| Color Set | Claro | Nocturno | Uso |
+| --- | --- | --- | --- |
+| `color_fondo_principal` | `#FCE9D8` | `#292D28` | Fondo de pantallas |
+| `color_tarjeta` | `#FFF7EE` al 62 % | `#373B35` | Tarjetas, filas de sonido, grupos de ajustes |
+| `color_texto_principal` | `#5F4337` | `#F7EFDF` | Texto |
+| `color_texto_secundario` | `#89796E` | `#BFB5A5` | Subtítulos y ayudas |
+| `color_marca` | `#684536` | `#B7CDB0` | Logo y títulos |
+| `color_accion` | `#849576` | `#849576` | Botones principales, interruptores y selección |
+| `color_salvia` | `#B7CDB0` | `#B7CDB0` | Propósito Estudio |
+| `color_durazno` | `#F2CCA6` | `#F2CCA6` | Propósito Descanso |
+| `color_cielo` | `#B8D8E5` | `#B8D8E5` | Propósito Sueño |
+| `color_amarillo` | `#F1F4A5` | `#F1F4A5` | Temporizador y crear ambiente |
+| `color_arena` | `#D5D0B7` | `#D5D0B7` | Fondos de controles |
+
+Ajustes controla un tema nocturno propio: conecta esa selección al tema de la app. Con las variantes *Any/Dark*, aplícala con `.preferredColorScheme`.
+
+## 4. Exportar e importar
+
+- **Imágenes.** Exporta el nodo autorizado de Figma Design o usa el original aprobado. Parte del mayor tamaño de uso en puntos. Por ejemplo, 200 pt de ancho corresponden a 400 px a 2× y 600 px a 3×. Revisa los bordes de Milo y el punto focal de la escena. Mantén textos, botones e indicadores como vistas SwiftUI. Crea un *Image Set* por ID y coloca cada raster en su escala. El proyecto genera símbolos de assets: después de importar Milo, usa `Image(.marcaMilo)` o `Image("marca_milo")`. [Exportación de Figma](https://help.figma.com/hc/en-us/articles/13402894554519-Export-formats-and-settings-for-static-designs) · [Imágenes en Xcode](https://developer.apple.com/documentation/xcode/adding-images-to-your-xcode-project)
+- **Color, texto e iconos.** Usa los *Color Sets* de la paleta. Mantén los títulos como texto adaptable y usa SF Symbols para los controles. Registra en `UIAppFonts` la ruta de cada archivo de fuente en el paquete y usa su nombre PostScript en SwiftUI. Algunos estilos del prototipo piden Fraunces, que nunca se carga y se ve con otra fuente; usa Lora en su lugar. [SF Symbols](https://developer.apple.com/design/human-interface-guidelines/sf-symbols) · [Fuentes en SwiftUI](https://developer.apple.com/documentation/swiftui/applying-custom-fonts-to-text)
+- **Audio.** Conserva los maestros WAV. Entrega los bucles en M4A/AAC y escucha cada unión. Si un bucle presenta un corte en AAC, prueba el WAV aprobado, cambia la extensión en su fila y conserva el ID. Las tres carpetas de audio del árbol colocaron sus archivos de prueba en la raíz de `Sonora.app`. Carga por ID y extensión registrada, por ejemplo `Bundle.main.url(forResource: "ambiente_lluvia", withExtension: "m4a")`. Usa nombres únicos en las tres carpetas. [Localización de recursos en el paquete](https://developer.apple.com/documentation/foundation/bundle/url(forresource:withextension:subdirectory:))
+
+## 5. Verificar la entrega
+
+**Al incorporar assets**
+
+- [ ] Todas las filas de la entrega tienen fuente accesible, revisión, permiso de uso y especificación completa. Las exportaciones corresponden a esas revisiones.
+- [ ] Cada archivo descargado por API tiene su licencia guardada, y cada recurso con atribución obligatoria figura en Acerca de Sonora.
+- [ ] Ninguna clave de API aparece en el repositorio ni en `Sonora.app`.
+- [ ] Compila el target `Sonora`. Comprueba los IDs de los *Image Sets* y *Color Sets* y abre el paquete `Sonora.app` desde el producto compilado para comprobar que cada audio empaquetado está en la raíz con el nombre y la extensión del inventario.
+- [ ] Abre las imágenes y escucha los archivos entregados. Compara los recortes con la referencia aprobada y revisa duración, niveles y continuidad de los bucles.
+
+**Al implementar el reproductor y las pantallas de Sonora**
+
+La app actual abre Explorar y Favoritos. Estas comprobaciones requieren las pantallas de Sonora y el reproductor.
+
+- [ ] En un iPhone compacto y uno grande, revisa recorte, nitidez, modo nocturno y VoiceOver. Describe las imágenes informativas y oculta los adornos redundantes al lector de pantalla.
+- [ ] Prueba sin conexión varias vueltas de cada bucle, volúmenes, mezcla sin saturación, temporizador y un solo aviso si la alarma está activada. Si falta una capa, las demás siguen disponibles y la interfaz indica cuál falta. Si la música va en streaming, comprueba que sin conexión la app lo indique y que las capas ambientales sigan sonando.
