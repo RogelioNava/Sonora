@@ -10,6 +10,7 @@ struct TemplateListView: View {
     @EnvironmentObject private var store: TemplateStore
     @StateObject private var viewModel = TemplateListViewModel()
     @AppStorage(StorageKeys.lastTemplateID) private var lastTemplateID = ""
+    @Binding var selectedTab: AppTab
 
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
@@ -42,7 +43,10 @@ struct TemplateListView: View {
                         ForEach(visible) { template in
                             TemplateCard(
                                 template: template,
-                                onPlay: { lastTemplateID = template.id.uuidString },
+                                onPlay: {
+                                    lastTemplateID = template.id.uuidString
+                                    selectedTab = .player
+                                },
                                 onFavorite: { store.toggleFavorite(template) },
                                 onDuplicate: { store.duplicate(template) },
                                 onDelete: { viewModel.templateToDelete = template }
@@ -129,6 +133,6 @@ struct TemplateListView: View {
 }
 
 #Preview {
-    NavigationStack { TemplateListView() }
+    NavigationStack { TemplateListView(selectedTab: .constant(.templates)) }
         .environmentObject(TemplateStore())
 }

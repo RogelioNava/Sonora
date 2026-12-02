@@ -16,6 +16,11 @@ struct Template: Identifiable, Hashable, Codable {
     var vinyl: Vinyl                 // el "diseño" que se elige en Creación
     var isFavorite = false
 
+    /// Sonidos encendidos y con volumen, para "4 sonidos".
+    var activeSoundCount: Int {
+        ambiences.filter { $0.isOn && $0.volume > 0 }.count
+    }
+
     enum Purpose: String, CaseIterable, Codable {
         case estudio = "Estudio"
         case descanso = "Descanso"

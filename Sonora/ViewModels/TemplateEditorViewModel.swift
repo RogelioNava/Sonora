@@ -25,7 +25,7 @@ final class TemplateEditorViewModel: ObservableObject {
             playlist: [],
             ambiences: [],                       // se llenan en loadCatalog
             timer: FocusTimer(duration: 30),
-            vinyl: Vinyl(id: 0, name: "Clásico", discHex: "#4E4355", labelHex: "#F4D394")
+            vinyl: .placeholder
         )
     }
 

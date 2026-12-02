@@ -61,6 +61,11 @@ final class TemplateStore: ObservableObject {
         templates.first { $0.id.uuidString == id }
     }
 
+    /// "Mi ambiente favorito" de Inicio: la última usada; si no hay, la primera favorita o la primera.
+    func featuredTemplate(lastID: String) -> Template? {
+        template(withID: lastID) ?? templates.first { $0.isFavorite } ?? templates.first
+    }
+
     // MARK: - Guardado
 
     private func load() {

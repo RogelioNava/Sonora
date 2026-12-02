@@ -11,4 +11,7 @@ struct Vinyl: Identifiable, Hashable, Codable {
     let name: String
     let discHex: String
     let labelHex: String
+
+    /// Disco por defecto si el catálogo local no cargó.
+    static let placeholder = Vinyl(id: 0, name: "Clásico", discHex: "#4E4355", labelHex: "#F4D394")
 }
