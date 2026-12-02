@@ -54,9 +54,9 @@ Los IDs de esta tabla son los que usa la app. Los IDs de música son neutros par
 
 | Recurso y uso | Destino desde `Sonora/` | Especificación de entrega | Fuente, revisión y permiso |
 | --- | --- | --- | --- |
-| Ícono de la app | `Assets.xcassets/AppIcon.appiconset` | PNG de 1024 × 1024 px sin transparencia. El target aún no tiene ícono configurado. | Pendiente |
-| Milo · Bienvenida, Inicio, Ajustes, Acerca de, Mi cuenta y biblioteca vacía | `Assets.xcassets/Marca/marca_milo.imageset` | El original del prototipo mide 1024 × 1024 px y tiene fondo crema opaco, que se verá como un cuadro en modo nocturno. Entregar PNG con transparencia. Mayor uso: 225 pt en Inicio, que equivale a 675 px a 3×; el original alcanza. Las pantallas recortan con esquinas distintas: el recorte va en SwiftUI, no en el archivo. | Pendiente |
-| Rincón Lo-Fi · Reproductor y selector de cuarto | `Assets.xcassets/Ilustraciones/ilustracion_rincon_lofi.imageset` | JPEG sRGB. El original mide 1536 × 1024 px en PNG de 3.5 MB; convertir a JPEG. Mayor uso: ancho completo × 315 pt, unos 1320 × 945 px a 3×; el original alcanza. Los cuatro cuartos son esta misma imagen con tinte. | Pendiente |
+| Ícono de la app | `Assets.xcassets/AppIcon.appiconset` | PNG de 1024 × 1024 px sin transparencia, versión clara y nocturna. Corchea formada por una planta: cabeza y bandera son hojas, la plica es el tallo. Configurado en el target con `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`. | Arte propio dibujado en SVG el 1 dic 2026 con la paleta de Sonora. Editables: `icono-sonora-claro.svg` e `icono-sonora-nocturno.svg`, en la ubicación compartida de diseño. |
+| Milo · Bienvenida, Inicio, Ajustes, Acerca de, Mi cuenta y biblioteca vacía | `Assets.xcassets/Marca/marca_milo.imageset` | El original del prototipo mide 1024 × 1024 px y tiene fondo crema opaco, que se verá como un cuadro en modo nocturno. Entregar PNG con transparencia. Mayor uso: 225 pt en Inicio, que equivale a 675 px a 3×; el original alcanza. Las pantallas recortan con esquinas distintas: el recorte va en SwiftUI, no en el archivo. | Fuente: `public/sonora-frog.png` del prototipo de Figma Make, extraído el 1 dic 2026. Fondo crema recortado automáticamente (GrabCut y limpieza de borde) y entregado como PNG RGBA sRGB: 450 px a 2× y 675 px a 3×, cuadrado completo. **Autoría y permiso de uso comercial: pendiente de confirmar.** |
+| Rincón Lo-Fi · Reproductor y selector de cuarto | `Assets.xcassets/Ilustraciones/ilustracion_rincon_lofi.imageset` | JPEG sRGB. El original mide 1536 × 1024 px en PNG de 3.5 MB; convertir a JPEG. Mayor uso: ancho completo × 315 pt, unos 1320 × 945 px a 3×; el original alcanza. Los cuatro cuartos son esta misma imagen con tinte. | Fuente: `public/sonora-room.png` del prototipo de Figma Make, extraído el 1 dic 2026. JPEG sRGB con calidad 85, sin recorte: 1024 × 683 px a 2× (232 KB) y 1536 × 1024 px a 3× (486 KB). El recorte se hace en SwiftUI. **Autoría y permiso de uso comercial: pendiente de confirmar.** |
 | Pista 1 · Lo-fi Beats (3:18) | `Resources/Audio/Musica/musica_01.m4a` | M4A/AAC si se empaqueta. Si viene de Jamendo, es streaming y no lleva archivo: registrar el ID de la pista en Jamendo. Confirmar el comportamiento al terminar. | Pendiente |
 | Pista 2 · Dreaming (3:12) | `Resources/Audio/Musica/musica_02.m4a` | Igual que la pista 1. | Pendiente |
 | Pista 3 · After Hours (3:44) | `Resources/Audio/Musica/musica_03.m4a` | Igual que la pista 1. | Pendiente |
@@ -68,8 +68,8 @@ Los IDs de esta tabla son los que usa la app. Los IDs de música son neutros par
 | Viento · Capa ambiental | `Resources/Audio/Ambiente/ambiente_viento.m4a` | Bucle. Registrar duración. | Pendiente |
 | Vinilo · Capa ambiental | `Resources/Audio/Ambiente/ambiente_vinilo.m4a` | Bucle. Registrar duración. | Pendiente |
 | Campanillas · Alarma suave | `Resources/Audio/Avisos/aviso_campanillas.m4a` | M4A/AAC. Registrar duración. Suena una vez al vencer el temporizador si la alarma está activada. | Pendiente |
-| Lora · Títulos | `Resources/Fuentes/` | Pesos 400 a 700, de Google Fonts, licencia SIL Open Font License. | Pendiente |
-| DM Sans · Texto | `Resources/Fuentes/` | Pesos 400 a 700, de Google Fonts, licencia SIL Open Font License. | Pendiente |
+| Lora · Títulos | `Resources/Fuentes/Lora-{Regular,Medium,SemiBold,Bold}.ttf` | Pesos 400 a 700. Versión 3.021, archivos estáticos oficiales sin modificar. Nombres PostScript: `Lora-Regular`, `Lora-Medium`, `Lora-SemiBold`, `Lora-Bold`. | [cyrealtype/Lora-Cyrillic `fonts/ttf`](https://github.com/cyrealtype/Lora-Cyrillic/tree/2d53b449b60e185b39f671b44fded83e0910ad30/fonts/ttf) @ `2d53b44` · Cyreal · SIL OFL 1.1, uso comercial permitido; nombre reservado «Lora», no modificar los archivos. |
+| DM Sans · Texto | `Resources/Fuentes/DMSans-{Regular,Medium,SemiBold,Bold}.ttf` | Pesos 400 a 700, tamaño óptico 14. Instancias estáticas generadas con fontTools desde la fuente variable. Nombres PostScript: `DMSans-Regular`, `DMSans-Medium`, `DMSans-SemiBold`, `DMSans-Bold`. | [google/fonts `ofl/dmsans`](https://github.com/google/fonts/tree/38f49ace70adb7c6cfa5953562eba3fd59a01cb7/ofl/dmsans) @ `38f49ac` · Colophon Foundry · SIL OFL 1.1, uso comercial permitido; sin nombre reservado. |
 
 Las cinco pistas son las que usan las plantillas de ejemplo y las playlists listas del prototipo («Noche estrellada», por ejemplo, usa Dreaming y After Hours). Si la demo se queda con menos pistas, ajusta esos datos en la app.
 
@@ -90,6 +90,8 @@ Las cinco pistas son las que usan las plantillas de ejemplo y las playlists list
 | `color_cielo` | `#B8D8E5` | `#B8D8E5` | Propósito Sueño |
 | `color_amarillo` | `#F1F4A5` | `#F1F4A5` | Temporizador y crear ambiente |
 | `color_arena` | `#D5D0B7` | `#D5D0B7` | Fondos de controles |
+
+Los 11 *Color Sets* ya están en `Assets.xcassets/Colores/` con estos valores en sRGB.
 
 Ajustes controla un tema nocturno propio: conecta esa selección al tema de la app. Con las variantes *Any/Dark*, aplícala con `.preferredColorScheme`.
 
