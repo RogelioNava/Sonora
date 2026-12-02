@@ -148,10 +148,7 @@ struct TemplateEditorView: View {
             SectionHeader(label: "Descanso", title: "Temporizador y alarma")
 
             VStack(spacing: 0) {
-                HStack(spacing: 12) {
-                    settingIcon("timer", color: .cielo)
-                    settingText("Duración", "Detener la mezcla después")
-                    Spacer()
+                SettingRow(icon: "timer", color: .cielo, title: "Duración", subtitle: "Detener la mezcla después") {
                     Picker("Duración", selection: $viewModel.draft.timer.duration) {
                         ForEach(TemplateEditorViewModel.durations, id: \.self) { minutes in
                             Text(minutes == 60 ? "1 hora" : "\(minutes) min").tag(minutes)
@@ -159,41 +156,15 @@ struct TemplateEditorView: View {
                     }
                     .tint(Color.textoPrincipal)
                 }
-                .padding(12)
 
                 Divider().padding(.leading, 60)
 
-                HStack(spacing: 12) {
-                    settingIcon("bell", color: .durazno)
-                    settingText("Alarma suave", "Campanillas al terminar")
-                    Spacer()
+                SettingRow(icon: "bell", color: .durazno, title: "Alarma suave", subtitle: "Campanillas al terminar") {
                     Toggle("Alarma suave", isOn: $viewModel.draft.timer.hasAlarm)
                         .labelsHidden()
-                        .tint(.accion)
                 }
-                .padding(12)
             }
             .background(Color.tarjeta, in: RoundedRectangle(cornerRadius: 16))
-        }
-    }
-
-    // MARK: - Piezas pequeñas
-
-    private func settingIcon(_ name: String, color: Color) -> some View {
-        Image(systemName: name)
-            .foregroundStyle(Color.cafeOscuro)
-            .frame(width: 36, height: 36)
-            .background(color, in: RoundedRectangle(cornerRadius: 10))
-    }
-
-    private func settingText(_ title: String, _ subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(.texto(14, .semiBold))
-                .foregroundStyle(Color.textoPrincipal)
-            Text(subtitle)
-                .font(.texto(11))
-                .foregroundStyle(Color.textoSecundario)
         }
     }
 }
