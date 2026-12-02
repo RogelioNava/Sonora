@@ -5,20 +5,25 @@
 
 import SwiftUI
 
-/// Inicio: reanudar la última plantilla, cargar una o crear una nueva.
+/// Inicio: última plantilla, carrusel de plantillas y "Crear un ambiente".
 struct HomeView: View {
     var body: some View {
-        NavigationStack {
-            List {
-                NavigationLink("Crear plantilla") {
-                    CreateTemplateView()
-                }
+        List {
+            Text("Aquí verás tu ambiente favorito y tus rincones guardados.")
+                .foregroundStyle(Color.textoSecundario)
+
+            NavigationLink("Ver todas las plantillas") {
+                TemplateListView()
             }
-            .navigationTitle("Inicio")
+
+            NavigationLink("Crear un ambiente") {
+                TemplateEditorView()
+            }
         }
+        .navigationTitle("Sonora")
     }
 }
 
 #Preview {
-    HomeView()
+    NavigationStack { HomeView() }
 }
