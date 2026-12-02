@@ -65,7 +65,7 @@ struct AboutView: View {
                 }
 
                 // Créditos: las licencias Creative Commons piden reconocer a los artistas.
-                Text("La música viene de Jamendo a través de Openverse, con licencias Creative Commons. Cada canción pertenece a su artista.")
+                Text("La música viene de Jamendo a través de Openverse, con licencias Creative Commons. Cada canción pertenece a su artista.\n\nSonido de viento: “Wind in Pine Trees, Soft Rustle, Slaley Forest” por Hear_it_use_it (Freesound), CC BY 4.0. Lluvia, café, bosque y vinilo: Freesound y Pixabay, de uso libre.")
                     .font(.texto(11))
                     .foregroundStyle(Color.textoSecundario)
                     .multilineTextAlignment(.center)

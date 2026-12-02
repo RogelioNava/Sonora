@@ -66,13 +66,23 @@ Sonora/
 
 ## Audio local
 
-Los sonidos ambientales y la alarma son archivos `.m4a` en `Sonora/Resources/Audio/` (`ambiente_lluvia`, `ambiente_cafe`, `ambiente_bosque`, `ambiente_viento`, `ambiente_vinilo` y `aviso_campanillas`). Basta con copiarlos a su carpeta; mientras falten, la app avisa y no se detiene. Si un bucle `.m4a` deja un corte audible al repetirse, se puede usar `.wav` cambiando la extensión en `Ambience.swift` y `Asset.swift`.
+Los cinco sonidos ambientales están en `Sonora/Resources/Audio/Ambiente/` como bucles `.m4a` de 1:30 a 5:14 (unos 14 MB en total). La alarma (`aviso_campanillas.m4a`, en `Resources/Audio/Avisos/`) son campanas de viento sintetizadas por el equipo, sin licencias de terceros. Si falta algún archivo, la app muestra un aviso y no se detiene. Si un bucle `.m4a` deja un corte audible al repetirse, se puede usar `.wav` cambiando la extensión en `Ambience.swift` y `Asset.swift`.
 
 Inventario y licencias de los assets: [docs/ASSETS.md](docs/ASSETS.md) y [docs/Sonora-guia-de-assets-iOS.md](docs/Sonora-guia-de-assets-iOS.md).
 
 ## Créditos
 
 La música viene de Jamendo a través de Openverse, con licencias Creative Commons; cada canción pertenece a su artista. Fuentes: Lora y DM Sans (SIL Open Font License).
+
+Sonidos ambientales (detalle y licencias en la [guía de assets](docs/Sonora-guia-de-assets-iOS.md)):
+
+- Lluvia: [Rain_Loop.wav](https://freesound.org/people/Snoopy20111/sounds/399072/) por Snoopy20111 (Freesound), CC0.
+- Café: [café/coffee shop ambience](https://pixabay.com/es/sound-effects/pel%C3%ADculas-y-efectos-especiales-caf%C3%A9coffee-shop-ambience-medium-to-small-swedish-caf%C3%A9-180801/) por aldermanswe (Pixabay), Licencia de contenido de Pixabay.
+- Bosque: [The voices of birds in the forest](https://pixabay.com/es/sound-effects/naturaleza-the-voices-of-birds-in-the-forest-%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%B0-%D0%BF%D1%82%D0%B8%D1%86-%D0%B2-%D0%BB%D0%B5%D1%81%D1%83-7715/) por SSPsurvival (Pixabay), Licencia de contenido de Pixabay.
+- Viento: [Wind in Pine Trees, Soft Rustle, Slaley Forest](https://freesound.org/people/Hear_it_use_it/sounds/849627/) por Hear_it_use_it (Freesound), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Vinilo: [Old Vinyl Record Film Optical White Background Noise](https://freesound.org/people/TheSurfboardingGiraffe/sounds/719879/) por TheSurfboardingGiraffe (Freesound), CC0.
+
+Los audios se recortaron, se nivelaron y se unieron en bucle para la app.
 
 ## Nota sobre los commits
 

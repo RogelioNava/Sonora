@@ -16,6 +16,7 @@ final class AudioService {
     private var chimesPlayer: AVAudioPlayer?
     private var statusObservation: NSKeyValueObservation?
     private var fadeTimer: Timer?
+    private var fadeID = 0   // cambia con cada fundido nuevo o cancelado
 
     /// Segundos reproducidos de la canción actual (cada medio segundo).
     var onProgress: ((Double) -> Void)?
@@ -60,19 +61,20 @@ final class AudioService {
     }
 
     func playMusic() {
-        fadeTimer?.invalidate()
+        cancelFade()
         musicPlayer.play()
     }
 
     func pauseMusic() {
-        fadeTimer?.invalidate()
+        cancelFade()
         musicPlayer.pause()
     }
 
     /// Sube (fadeIn) o baja la música poco a poco; AVPlayer no trae fundido propio.
-    /// Al terminar de bajar, pausa la música.
-    func fadeMusic(fadeIn: Bool, to volume: Double, seconds: Double = 3) {
-        fadeTimer?.invalidate()
+    /// Al terminar de bajar, pausa la música. `completion` se llama al acabar el fundido
+    /// (no se llama si otro fundido, play o pausa lo interrumpe).
+    func fadeMusic(fadeIn: Bool, to volume: Double, seconds: Double = 3, completion: (() -> Void)? = nil) {
+        cancelFade()
         if fadeIn && musicPlayer.timeControlStatus != .playing {
             musicPlayer.volume = 0
             musicPlayer.play()
@@ -80,18 +82,25 @@ final class AudioService {
         let from = Double(musicPlayer.volume)
         let target = fadeIn ? volume : 0
         let startDate = Date()
+        let id = fadeID
 
         fadeTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, id == self.fadeID else { return }   // ignora fundidos viejos
                 let progress = min(Date().timeIntervalSince(startDate) / seconds, 1)
                 self.musicPlayer.volume = Float(from + (target - from) * progress)
                 if progress >= 1 {
-                    self.fadeTimer?.invalidate()
+                    self.cancelFade()
                     if !fadeIn { self.musicPlayer.pause() }
+                    completion?()
                 }
             }
         }
+    }
+
+    private func cancelFade() {
+        fadeTimer?.invalidate()
+        fadeID += 1
     }
 
     func seek(to seconds: Double) {
@@ -157,16 +166,16 @@ final class AudioService {
         layers = [:]
     }
 
-    /// Campanillas de la alarma. Devuelve false si falta el archivo.
+    /// Campanillas de la alarma. Devuelve cuánto duran, o nil si falta el archivo.
     @discardableResult
-    func playChimes(volume: Double) -> Bool {
+    func playChimes(volume: Double) -> TimeInterval? {
         guard let url = Asset.chimes.bundleURL,
               let player = try? AVAudioPlayer(contentsOf: url) else {
-            return false
+            return nil
         }
         player.volume = Float(volume)
         player.play()
         chimesPlayer = player      // se guarda para que no se libere mientras suena
-        return true
+        return player.duration
     }
 }

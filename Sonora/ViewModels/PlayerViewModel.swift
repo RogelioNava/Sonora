@@ -255,18 +255,33 @@ final class PlayerViewModel: ObservableObject {
             return
         }
 
-        // Intervalos: en el descanso la música baja poco a poco y quedan los sonidos del
-        // ambiente; al volver al enfoque sube poco a poco.
+        // Intervalos, sin encimar la música con las campanillas:
+        // - al descanso: la música baja poco a poco y, al apagarse, suenan las campanillas;
+        // - al enfoque: suenan las campanillas y, al terminar, la música sube poco a poco.
         if let phase, phase.isRest != wasResting {
             wasResting = phase.isRest
-            if phase.isRest, isMusicPlaying {
-                audio.fadeMusic(fadeIn: false, to: 0)
-            } else if !phase.isRest, !isMusicPlaying {
-                audio.fadeMusic(fadeIn: true, to: musicVolume)
+            if phase.isRest {
+                if isMusicPlaying {
+                    isMusicPlaying = false
+                    audio.fadeMusic(fadeIn: false, to: 0) { [weak self] in self?.ringAlarm() }
+                } else {
+                    ringAlarm()
+                }
+            } else if !isMusicPlaying {
+                let wait = ringAlarm() ?? 0
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(wait))
+                    self?.resumeMusicAfterRest()
+                }
             }
-            isMusicPlaying = !phase.isRest
-            ringAlarm()
         }
+    }
+
+    /// Trae la música de vuelta al empezar el enfoque, si nada cambió mientras sonaban las campanillas.
+    private func resumeMusicAfterRest() {
+        guard isPlaying, !isMusicPlaying, !(phase?.isRest ?? false) else { return }
+        isMusicPlaying = true
+        audio.fadeMusic(fadeIn: true, to: musicVolume)
     }
 
     private func finishSession() {
@@ -277,11 +292,15 @@ final class PlayerViewModel: ObservableObject {
     }
 
     /// Suena si la plantilla tiene "Alarma suave" y el ajuste "Alarma al terminar" está activo.
-    private func ringAlarm() {
+    /// Devuelve cuánto duran las campanillas, o nil si no sonaron.
+    @discardableResult
+    private func ringAlarm() -> TimeInterval? {
         let alarmOn = UserDefaults.standard.object(forKey: StorageKeys.alarmOnFinish) as? Bool ?? true
-        guard let timer = template?.timer, timer.hasAlarm, alarmOn else { return }
-        if !audio.playChimes(volume: timer.alarmVolume * masterVolume) {
+        guard let timer = template?.timer, timer.hasAlarm, alarmOn else { return nil }
+        guard let duration = audio.playChimes(volume: timer.alarmVolume * masterVolume) else {
             notice = "Aún no tenemos el sonido de las campanillas."
+            return nil
         }
+        return duration
     }
 }
