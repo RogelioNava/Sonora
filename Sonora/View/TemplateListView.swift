@@ -75,8 +75,8 @@ struct TemplateListView: View {
             }
         }
         // Destino del botón "Editar" de cada tarjeta.
-        .navigationDestination(for: Template.self) { _ in
-            TemplateEditorView(isEditing: true)
+        .navigationDestination(for: Template.self) { template in
+            TemplateEditorView(template: template)
         }
         .alert(
             "¿Eliminar “\(viewModel.templateToDelete?.name ?? "")”?",

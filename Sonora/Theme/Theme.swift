@@ -24,6 +24,20 @@ extension Color {
     static let corazon = Color(red: 0.77, green: 0.52, blue: 0.48)
     /// Café del texto en modo claro (#5F4337), fijo para ir sobre los colores de propósito, que no cambian de noche.
     static let cafeOscuro = Color(red: 0.37, green: 0.26, blue: 0.22)
+
+    /// Color a partir de un texto "#RRGGBB" (los vinilos del JSON). Si el texto no es válido, queda gris.
+    init(hex: String) {
+        let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard digits.count == 6, let value = UInt64(digits, radix: 16) else {
+            self = .gray
+            return
+        }
+        self.init(
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
+    }
 }
 
 /// Color e ícono de cada propósito, como en las tarjetas del prototipo.
