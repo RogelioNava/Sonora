@@ -5,7 +5,7 @@ App para iOS de ambientes sonoros lo-fi: música tranquila mezclada con sonidos 
 ## Requisitos
 
 - Mac con Xcode y el SDK de iOS 27.
-- Destino mínimo: iOS 27.0. SwiftUI.
+- Destino mínimo: iOS 26.2. SwiftUI.
 
 ## Cómo ejecutarla
 

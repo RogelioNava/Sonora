@@ -2,7 +2,7 @@
 
 **Versión 2 · 1 de diciembre de 2026** · Sustituye a la versión del 30 de noviembre de 2026.
 
-Proyecto `Sonora.xcodeproj` · target `Sonora` · SwiftUI · iOS 27.0 mínimo.
+Proyecto `Sonora.xcodeproj` · target `Sonora` · SwiftUI · iOS 26.2 mínimo.
 
 1. Abre el catálogo existente en Xcode y usa las rutas de esta guía.
 2. Define el origen de cada recurso con la sección 2 y completa el inventario con los originales o las exportaciones aprobadas. La [demo publicada](https://fir-author-95884995.figma.site/) sirve para comparar composición, nombres y recortes. El [prototipo de Figma Make](https://www.figma.com/make/ZsRG4GXhX3ACK9r2wArWVV/Dise%C3%B1a-la-app-Sonora?t=20pT7ho8wILaZWs8-1) es la referencia de contenido: de él salen las pistas, la paleta, las tipografías y las plantillas de ejemplo.
