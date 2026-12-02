@@ -16,7 +16,7 @@ struct TemplateEditorView: View {
                 .foregroundStyle(Color.textoSecundario)
 
             NavigationLink("Elige una melodía") {
-                TrackListView()
+                TrackSearchView()
             }
         }
         .navigationTitle(isEditing ? "Editar ambiente" : "Nuevo ambiente")

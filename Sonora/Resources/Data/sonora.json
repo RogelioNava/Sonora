@@ -1,0 +1,235 @@
+{
+  "ambiences": [
+    {
+      "id": "ambiente_lluvia",
+      "name": "Lluvia",
+      "icon": "cloud.rain",
+      "volume": 0.5,
+      "isOn": true
+    },
+    {
+      "id": "ambiente_cafe",
+      "name": "Café",
+      "icon": "cup.and.saucer",
+      "volume": 0.5,
+      "isOn": true
+    },
+    {
+      "id": "ambiente_bosque",
+      "name": "Bosque",
+      "icon": "leaf",
+      "volume": 0.5,
+      "isOn": true
+    },
+    {
+      "id": "ambiente_viento",
+      "name": "Viento",
+      "icon": "wind",
+      "volume": 0.5,
+      "isOn": true
+    },
+    {
+      "id": "ambiente_vinilo",
+      "name": "Vinilo",
+      "icon": "record.circle",
+      "volume": 0.5,
+      "isOn": true
+    }
+  ],
+  "vinyls": [
+    {
+      "id": 1,
+      "name": "Medianoche",
+      "discHex": "#4E4355",
+      "labelHex": "#F4D394"
+    },
+    {
+      "id": 2,
+      "name": "Salvia",
+      "discHex": "#6F8466",
+      "labelHex": "#F1F4A5"
+    },
+    {
+      "id": 3,
+      "name": "Durazno",
+      "discHex": "#A8744F",
+      "labelHex": "#FFF7EB"
+    },
+    {
+      "id": 4,
+      "name": "Cielo",
+      "discHex": "#5F8196",
+      "labelHex": "#FFF7EB"
+    }
+  ],
+  "templates": [
+    {
+      "id": "6F1C2A10-0000-4000-8000-000000000001",
+      "name": "Tarde de lluvia",
+      "purpose": "Sueño",
+      "playlist": [],
+      "ambiences": [
+        {
+          "id": "ambiente_lluvia",
+          "name": "Lluvia",
+          "icon": "cloud.rain",
+          "volume": 0.72,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_cafe",
+          "name": "Café",
+          "icon": "cup.and.saucer",
+          "volume": 0.12,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_bosque",
+          "name": "Bosque",
+          "icon": "leaf",
+          "volume": 0,
+          "isOn": false
+        },
+        {
+          "id": "ambiente_viento",
+          "name": "Viento",
+          "icon": "wind",
+          "volume": 0.18,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_vinilo",
+          "name": "Vinilo",
+          "icon": "record.circle",
+          "volume": 0.35,
+          "isOn": true
+        }
+      ],
+      "timer": {
+        "duration": 45,
+        "hasAlarm": true,
+        "alarmVolume": 1.0,
+        "isCompleted": false
+      },
+      "vinyl": {
+        "id": 4,
+        "name": "Cielo",
+        "discHex": "#5F8196",
+        "labelHex": "#FFF7EB"
+      },
+      "isFavorite": true
+    },
+    {
+      "id": "6F1C2A10-0000-4000-8000-000000000002",
+      "name": "Café del bosque",
+      "purpose": "Estudio",
+      "playlist": [],
+      "ambiences": [
+        {
+          "id": "ambiente_lluvia",
+          "name": "Lluvia",
+          "icon": "cloud.rain",
+          "volume": 0.2,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_cafe",
+          "name": "Café",
+          "icon": "cup.and.saucer",
+          "volume": 0.6,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_bosque",
+          "name": "Bosque",
+          "icon": "leaf",
+          "volume": 0.5,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_viento",
+          "name": "Viento",
+          "icon": "wind",
+          "volume": 0.1,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_vinilo",
+          "name": "Vinilo",
+          "icon": "record.circle",
+          "volume": 0.3,
+          "isOn": true
+        }
+      ],
+      "timer": {
+        "duration": 30,
+        "hasAlarm": true,
+        "alarmVolume": 1.0,
+        "isCompleted": false
+      },
+      "vinyl": {
+        "id": 2,
+        "name": "Salvia",
+        "discHex": "#6F8466",
+        "labelHex": "#F1F4A5"
+      },
+      "isFavorite": false
+    },
+    {
+      "id": "6F1C2A10-0000-4000-8000-000000000003",
+      "name": "Mañana tranquila",
+      "purpose": "Descanso",
+      "playlist": [],
+      "ambiences": [
+        {
+          "id": "ambiente_lluvia",
+          "name": "Lluvia",
+          "icon": "cloud.rain",
+          "volume": 0,
+          "isOn": false
+        },
+        {
+          "id": "ambiente_cafe",
+          "name": "Café",
+          "icon": "cup.and.saucer",
+          "volume": 0.2,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_bosque",
+          "name": "Bosque",
+          "icon": "leaf",
+          "volume": 0.7,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_viento",
+          "name": "Viento",
+          "icon": "wind",
+          "volume": 0.3,
+          "isOn": true
+        },
+        {
+          "id": "ambiente_vinilo",
+          "name": "Vinilo",
+          "icon": "record.circle",
+          "volume": 0.25,
+          "isOn": true
+        }
+      ],
+      "timer": {
+        "duration": 15,
+        "hasAlarm": true,
+        "alarmVolume": 1.0,
+        "isCompleted": false
+      },
+      "vinyl": {
+        "id": 3,
+        "name": "Durazno",
+        "discHex": "#A8744F",
+        "labelHex": "#FFF7EB"
+      },
+      "isFavorite": true
+    }
+  ]
+}

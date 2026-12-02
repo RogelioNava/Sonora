@@ -44,9 +44,4 @@ extension Asset {
         .map { Asset(id: "ambiente_\($0)", source: .bundle(ext: "m4a")) }
 
     static let chimes = Asset(id: "aviso_campanillas", source: .bundle(ext: "m4a"))
-
-    // Música: local por ahora. Para Jamendo o Magnific se cambia aquí a .remote(...), sin tocar las vistas.
-    static func music(for track: Track) -> Asset {
-        Asset(id: String(format: "musica_%02d", track.id), source: .bundle(ext: "m4a"))
-    }
 }

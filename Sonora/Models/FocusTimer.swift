@@ -6,7 +6,7 @@
 import Foundation
 
 /// Temporizador de una plantilla y registro de su sesión.
-struct FocusTimer: Hashable {
+struct FocusTimer: Hashable, Codable {
     var duration: Int                // minutos
     var interval: Interval?          // nil = cuenta atrás simple
     var hasAlarm = true
@@ -15,7 +15,7 @@ struct FocusTimer: Hashable {
     var isCompleted = false
 
     /// Ciclo Pomodoro: enfoque y descanso, en minutos.
-    struct Interval: Hashable {
+    struct Interval: Hashable, Codable {
         var focus: Int
         var rest: Int
     }
