@@ -20,6 +20,29 @@ extension Color {
     static let cielo = Color(.colorCielo)
     static let amarillo = Color(.colorAmarillo)
     static let arena = Color(.colorArena)
+    /// Rosa suave del prototipo para favoritas y eliminar (no está en la paleta).
+    static let corazon = Color(red: 0.77, green: 0.52, blue: 0.48)
+    /// Café del texto en modo claro (#5F4337), fijo para ir sobre los colores de propósito, que no cambian de noche.
+    static let cafeOscuro = Color(red: 0.37, green: 0.26, blue: 0.22)
+}
+
+/// Color e ícono de cada propósito, como en las tarjetas del prototipo.
+extension Template.Purpose {
+    var color: Color {
+        switch self {
+        case .estudio: .salvia
+        case .descanso: .durazno
+        case .sueno: .cielo
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .estudio: "cup.and.saucer"
+        case .descanso: "sun.max"
+        case .sueno: "cloud.rain"
+        }
+    }
 }
 
 extension Font {
