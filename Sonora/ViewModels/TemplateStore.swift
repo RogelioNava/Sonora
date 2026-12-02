@@ -41,9 +41,12 @@ final class TemplateStore: ObservableObject {
     func duplicate(_ template: Template) {
         var copy = template
         copy.id = UUID()
-        copy.name = String((template.name + " (copia)").prefix(Self.nameLimit))
+        copy.name = String((template.name + " copia").prefix(Self.nameLimit))
         copy.isFavorite = false
-        add(copy)
+        // Como en el prototipo, la copia aparece junto a la original.
+        let index = templates.firstIndex { $0.id == template.id } ?? templates.count - 1
+        templates.insert(copy, at: index + 1)
+        save()
     }
 
     func delete(_ template: Template) {

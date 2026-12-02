@@ -21,6 +21,7 @@ struct TemplateEditorView: View {
             VStack(spacing: 28) {
                 vinylHeader
                 nameSection
+                purposeSection
                 musicSection
                 soundsSection
                 timerSection
@@ -59,10 +60,51 @@ struct TemplateEditorView: View {
             Text("Haz de este rincón algo muy tuyo")
                 .font(.custom("Lora-Regular", size: 12).italic())
                 .foregroundStyle(Color.cafeOscuro)
+
+            // Selector de vinilo: un círculo por diseño; el elegido lleva un anillo.
+            HStack(spacing: 14) {
+                ForEach(store.vinyls) { vinyl in
+                    Button {
+                        viewModel.draft.vinyl = vinyl
+                    } label: {
+                        Circle()
+                            .fill(Color(hex: vinyl.discHex))
+                            .overlay { Circle().fill(Color(hex: vinyl.labelHex)).frame(width: 10) }
+                            .frame(width: 30, height: 30)
+                            .padding(3)
+                            .overlay {
+                                Circle().stroke(Color.cafeOscuro,
+                                                lineWidth: viewModel.draft.vinyl.id == vinyl.id ? 2 : 0)
+                            }
+                    }
+                    .accessibilityLabel("Vinilo \(vinyl.name)")
+                    .accessibilityAddTraits(viewModel.draft.vinyl.id == vinyl.id ? .isSelected : [])
+                }
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)
         .background(viewModel.draft.purpose.color.opacity(0.7), in: RoundedRectangle(cornerRadius: 28))
+    }
+
+    /// Propósito del PRD: cambia el color y el ícono de la plantilla.
+    private var purposeSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("PROPÓSITO")
+                .font(.texto(11, .semiBold))
+                .tracking(1.5)
+                .foregroundStyle(Color.textoSecundario)
+            HStack(spacing: 8) {
+                ForEach(Template.Purpose.allCases, id: \.self) { purpose in
+                    FilterChip(title: purpose.rawValue,
+                               systemImage: purpose.icon,
+                               isSelected: viewModel.draft.purpose == purpose) {
+                        viewModel.draft.purpose = purpose
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var nameSection: some View {

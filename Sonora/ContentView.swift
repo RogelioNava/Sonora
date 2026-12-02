@@ -13,6 +13,7 @@ struct ContentView: View {
     @AppStorage(StorageKeys.masterVolume) private var masterVolume = 0.76
     @AppStorage(StorageKeys.resumeLastSession) private var resumeLastSession = true
     @AppStorage(StorageKeys.lastTemplateID) private var lastTemplateID = ""
+    @AppStorage(StorageKeys.nightMode) private var nightMode = false
     @State private var selectedTab = AppTab.home
 
     var body: some View {
@@ -34,6 +35,8 @@ struct ContentView: View {
                 .tag(AppTab.settings)
         }
         .tint(.accion)
+        // Apariencia nocturna: encendida fuerza el modo oscuro; apagada sigue al iPhone (nil).
+        .preferredColorScheme(nightMode ? .dark : nil)
         // Al abrir la app: prepara la última plantilla y, si el ajuste lo pide, la pone a sonar.
         .onAppear {
             player.masterVolume = masterVolume
@@ -54,6 +57,7 @@ struct ContentView: View {
             set: { hasSeenOnboarding = !$0 }
         )) {
             OnboardingView()
+                .preferredColorScheme(nightMode ? .dark : nil)
         }
     }
 }

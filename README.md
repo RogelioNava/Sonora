@@ -1,54 +1,79 @@
 # Sonora
 
-App para iOS de ambientes sonoros lo-fi: música tranquila mezclada con sonidos de fondo (lluvia, café, bosque, viento, vinilo) para estudiar, descansar o dormir. El diseño de referencia está en el [prototipo de Figma Make](https://www.figma.com/make/ZsRG4GXhX3ACK9r2wArWVV/Dise%C3%B1a-la-app-Sonora?t=20pT7ho8wILaZWs8-1) y en la [demo publicada](https://fir-author-95884995.figma.site/).
+App para iOS hecha en SwiftUI para crear, guardar y reproducir ambientes lo-fi: música tranquila mezclada con sonidos de fondo (lluvia, café, bosque, viento, vinilo) y un temporizador con intervalos de enfoque y descanso (Pomodoro). Su punto fuerte son las **plantillas**: cada ambiente se guarda y se vuelve a usar sin armarlo de nuevo.
 
-## Requisitos
+Diseño de referencia: [prototipo de Figma Make](https://www.figma.com/make/ZsRG4GXhX3ACK9r2wArWVV/Dise%C3%B1a-la-app-Sonora) · [demo publicada](https://fir-author-95884995.figma.site/).
 
-- Mac con Xcode y el SDK de iOS 27.
-- Destino mínimo: iOS 26.2. SwiftUI.
+## Equipo
+
+| Integrante | GitHub | Rol |
+| --- | --- | --- |
+| Rogelio Nava | [RogelioNava](https://github.com/RogelioNava) | Creación del proyecto en Xcode |
+| Máximo Samar Sánchez Antonio | [MaXito](https://github.com/MaXito) | Diseño UI y creación de assets |
+| Nadia Villegas Flores | [nadville](https://github.com/nadville) | Programación e implementación UI |
 
 ## Cómo ejecutarla
 
-1. Clona el repositorio y cambia a la rama de trabajo: `git checkout estructura-musica`.
-2. Abre `Sonora.xcodeproj`.
-3. Elige un simulador de iPhone y pulsa **Run** (⌘R).
+1. Clona el repositorio y abre `Sonora.xcodeproj` en Xcode.
+2. Elige un simulador de iPhone con iOS 26.2 o posterior (probado en el iPhone 16e) y pulsa **Run** (⌘R).
 
-## Estado actual
+No hace falta configurar nada: la música viene de una API pública sin clave. Para buscar y reproducir canciones se necesita internet; sin conexión, el resto de la app sigue funcionando.
 
-El alcance de la primera versión lo define el PRD del equipo (*PRD · Primera entrega continua*).
+## Qué hace
 
-- **Listo:** modelos del PRD (Canción, Vinilo, Temporizador, Ambiente y Plantilla) y las cuatro pantallas como estructura: **Inicio** y **Habitación Lo-Fi** en pestañas; **Creación** se abre desde Inicio y **Configuración de plantilla** desde Habitación. Dentro de Creación, la lista de las 5 canciones del prototipo con buscador.
-- **Pendiente:** reproducción de música y de capas ambientales, temporizador, guardado de plantillas, contenido de las pantallas, usuario y assets reales.
+| Pantalla | Qué permite |
+| --- | --- |
+| Bienvenida | Tres diapositivas que solo aparecen la primera vez (se pueden repetir desde Ajustes). |
+| Inicio | Reanudar o reiniciar el ambiente favorito, ver las plantillas guardadas y crear una nueva. |
+| Reproductor | Música con anterior / play / siguiente y barra de progreso, volumen de cada sonido, temporizador con cuenta atrás. |
+| Mis plantillas | Buscar, filtrar favoritas, reproducir, editar, duplicar y eliminar (con confirmación). |
+| Nuevo / Editar ambiente | Vinilo, nombre (máx. 32 caracteres), propósito, playlist, mezcla de sonidos, temporizador, intervalos y alarma. |
+| Elige una melodía | Busca canciones y arma la playlist: agregar, quitar y reordenar. |
+| Configuración y Acerca de | Volumen general, retomar la última sesión, apariencia nocturna, alarma y la historia de la app. |
 
-## Estructura
+## Arquitectura
+
+MVVM básico con SwiftUI. Las vistas solo dibujan; la lógica vive en los ViewModels y el acceso a datos y audio en los servicios.
 
 ```text
 Sonora/
-├── MyApp.swift, ContentView.swift   # Arranque y pestañas Inicio / Habitación
-├── Models/
-│   ├── Track.swift                  # Canción y catálogo de 5 pistas
-│   ├── Vinyl.swift                  # Vinilo: apariencia del disco
-│   ├── FocusTimer.swift             # Temporizador e intervalos
-│   ├── Ambience.swift               # Ambiente: capa de sonido y volumen
-│   ├── Template.swift               # Plantilla y propósito
-│   └── Asset.swift                  # Registro de assets: local o API
-├── ViewModels/TrackListViewModel.swift
-├── View/                            # Inicio, Habitación, Creación, Configuración y componentes
-├── Assets.xcassets/                 # Imágenes y colores (Marca/, Ilustraciones/, Colores/)
-└── Resources/                       # Audio, fuentes y GIF
-docs/
-├── ASSETS.md                        # Formatos de assets y cómo usarlos
-└── Sonora-guia-de-assets-iOS.md     # Inventario, licencias y verificación
+├── MyApp.swift, ContentView.swift  # Arranque, objetos compartidos y TabView de 4 pestañas
+├── Models/          # struct y enum propios: Track, Template (Purpose), Ambience, Vinyl,
+│                    # FocusTimer (Interval), Asset y OpenverseResponse (formato de la API)
+├── ViewModels/      # ObservableObject con @Published
+│   ├── TemplateStore.swift          # Plantillas del usuario guardadas en UserDefaults
+│   ├── PlayerViewModel.swift        # Lo que suena: música, mezcla y temporizador
+│   ├── TemplateEditorViewModel.swift, TemplateListViewModel.swift, TrackSearchViewModel.swift
+├── Services/
+│   ├── OpenverseService.swift       # API real con URLSession y async/await
+│   ├── LocalDataService.swift       # JSON local (Resources/Data/sonora.json)
+│   ├── AudioService.swift           # AVPlayer (streaming) + AVAudioPlayer (capas en loop)
+│   └── StorageKeys.swift            # Claves de UserDefaults
+├── View/            # Una vista por pantalla
+│   └── Components/  # Reutilizables: TemplateCard, SoundRow, FilterChip, PrimaryButton,
+│                    # SectionHeader, SettingRow, VinylView, LoadStateViews…
+├── Theme/Theme.swift                # Colores (Color Sets claro/nocturno) y fuentes (Lora, DM Sans)
+└── Resources/       # Fuentes, JSON local y audio
 ```
 
-La carpeta `Sonora/` está sincronizada con el target: todo archivo que se coloque ahí entra en la app sin tocar el proyecto. Por eso la documentación vive fuera, en `docs/`.
+- **Navegación:** `TabView` con un `NavigationStack` por pestaña. Dentro de cada pestaña se navega con `NavigationLink` (Inicio → Mis plantillas / Nuevo ambiente, tarjeta → Editar, Reproductor → Editar, Editar → Elige una melodía, Configuración → Acerca de).
+- **Estado:** `@State` dentro de las vistas, `@Binding` en los componentes que editan datos (fila de sonido, playlist, pestaña elegida), `@StateObject` / `@EnvironmentObject` para los ViewModels y `@AppStorage` para los ajustes.
+- **Datos:**
+  - API real: [Openverse](https://api.openverse.org) (`/v1/audio/?source=jamendo`), que indexa la música de Jamendo con licencias Creative Commons. Se reproduce por streaming; solo se guardan los datos de cada canción, nunca el audio.
+  - JSON local: sonidos ambientales, vinilos y las plantillas de ejemplo.
+  - UserDefaults: plantillas del usuario (codificadas en JSON) y ajustes.
+- **Carga y errores:** la búsqueda de música tiene estados de carga, lista vacía y error con "Reintentar". Si falta un archivo de audio o falla el streaming, el Reproductor muestra un aviso y lo demás sigue sonando.
 
-## Assets
+## Audio local
 
-Cada imagen, audio o fuente tiene un ID único registrado en `Models/Asset.swift`. Las pantallas lo piden por ese ID, sin saber si el archivo es local o viene de una API (Jamendo o Magnific). Formatos, carpetas y pasos para agregar uno: [docs/ASSETS.md](docs/ASSETS.md).
+Los sonidos ambientales y la alarma son archivos `.m4a` en `Sonora/Resources/Audio/` (`ambiente_lluvia`, `ambiente_cafe`, `ambiente_bosque`, `ambiente_viento`, `ambiente_vinilo` y `aviso_campanillas`). Basta con copiarlos a su carpeta; mientras falten, la app avisa y no se detiene. Si un bucle `.m4a` deja un corte audible al repetirse, se puede usar `.wav` cambiando la extensión en `Ambience.swift` y `Asset.swift`.
 
-## Reglas
+Inventario y licencias de los assets: [docs/ASSETS.md](docs/ASSETS.md) y [docs/Sonora-guia-de-assets-iOS.md](docs/Sonora-guia-de-assets-iOS.md).
 
-- Ninguna clave de API va en el repositorio ni en la app.
-- Ningún asset entra sin licencia registrada en la [guía de assets](docs/Sonora-guia-de-assets-iOS.md).
-- Los cambios se hacen en una rama y se revisan antes de pasar a `main`.
+## Créditos
+
+La música viene de Jamendo a través de Openverse, con licencias Creative Commons; cada canción pertenece a su artista. Fuentes: Lora y DM Sans (SIL Open Font License).
+
+## Nota sobre los commits
+
+Algunos commits se realizaron bajo el nombre de iOS Lab UPMX por el equipo donde se desarrolló el proyecto pero fueron realizados por Nadia Villegas.

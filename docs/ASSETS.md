@@ -35,7 +35,7 @@ Para cambiar un asset de local a API, o al revés, basta con cambiar su línea e
 | Arte vectorial | `Assets.xcassets/<grupo>/<id>.imageset` | PDF de una página | *Single Scale*; activar *Preserve Vector Data* si se escala. |
 | Color | `Assets.xcassets/Colores/<id>.colorset` | Color Set | Variantes *Any* (claro) y *Dark* (nocturno). Valores en la paleta de la guía. |
 | Ícono de app | `Assets.xcassets/AppIcon.appiconset` | PNG | 1024 × 1024 px, sin transparencia. Aún no configurado en el proyecto. |
-| Música | `Resources/Audio/Musica/` | M4A (AAC) | `musica_01` a `musica_05`, en el orden de `Track.catalog`. |
+| Música | — | Streaming | No va en el repositorio: viene de Openverse (catálogo de Jamendo) y se reproduce desde la URL de cada canción. |
 | Capa ambiental | `Resources/Audio/Ambiente/` | M4A (AAC) | Bucle sin corte en la unión. Si AAC deja un hueco audible, usar WAV y cambiar la extensión en `Asset.swift`. |
 | Aviso | `Resources/Audio/Avisos/` | M4A (AAC) | Sonido corto; suena una vez. |
 | Fuente | `Resources/Fuentes/` | TTF u OTF | Lora (títulos) y DM Sans (texto). Registrar cada archivo en la pestaña **Info** del target, clave *Fonts provided by application*. |
@@ -61,8 +61,7 @@ Text("Sonora").font(.custom("Lora-SemiBold", size: 34)) // nombre PostScript: co
 // Archivo empaquetado: devuelve nil si aún no se entregó
 if let url = Asset.chimes.bundleURL { /* reproducir */ }
 
-// Música de una canción
-let url = Asset.music(for: track).bundleURL
+// Música: se reproduce por streaming desde track.audioURL (Openverse)
 
 // Capas ambientales, en orden: Lluvia, Café, Bosque, Viento, Vinilo
 for layer in Asset.ambientLayers { print(layer.id, layer.bundleURL != nil) }
