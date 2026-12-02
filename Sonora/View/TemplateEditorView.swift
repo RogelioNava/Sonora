@@ -151,10 +151,18 @@ struct TemplateEditorView: View {
                 SettingRow(icon: "timer", color: .cielo, title: "Duración", subtitle: "Detener la mezcla después") {
                     Picker("Duración", selection: $viewModel.draft.timer.duration) {
                         ForEach(TemplateEditorViewModel.durations, id: \.self) { minutes in
-                            Text(minutes == 60 ? "1 hora" : "\(minutes) min").tag(minutes)
+                            Text(durationText(minutes)).tag(minutes)
                         }
                     }
                     .tint(Color.textoPrincipal)
+                }
+
+                Divider().padding(.leading, 60)
+
+                SettingRow(icon: "repeat", color: .salvia, title: "Intervalos de enfoque",
+                           subtitle: "\(FocusTimer.Interval.pomodoro.focus) min de enfoque y \(FocusTimer.Interval.pomodoro.rest) de descanso") {
+                    Toggle("Intervalos de enfoque", isOn: $viewModel.usesIntervals)
+                        .labelsHidden()
                 }
 
                 Divider().padding(.leading, 60)
@@ -165,6 +173,14 @@ struct TemplateEditorView: View {
                 }
             }
             .background(Color.tarjeta, in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+
+    private func durationText(_ minutes: Int) -> String {
+        switch minutes {
+        case 0: "Sin temporizador"
+        case 60: "1 hora"
+        default: "\(minutes) min"
         }
     }
 }

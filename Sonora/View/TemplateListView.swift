@@ -9,7 +9,7 @@ import SwiftUI
 struct TemplateListView: View {
     @EnvironmentObject private var store: TemplateStore
     @StateObject private var viewModel = TemplateListViewModel()
-    @AppStorage(StorageKeys.lastTemplateID) private var lastTemplateID = ""
+    @EnvironmentObject private var player: PlayerViewModel
     @Binding var selectedTab: AppTab
 
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
@@ -43,9 +43,14 @@ struct TemplateListView: View {
                         ForEach(visible) { template in
                             TemplateCard(
                                 template: template,
+                                isPlaying: player.isPlayingTemplate(template),
                                 onPlay: {
-                                    lastTemplateID = template.id.uuidString
-                                    selectedTab = .player
+                                    if player.isPlayingTemplate(template) {
+                                        player.pause()
+                                    } else {
+                                        player.start(template, restart: false)
+                                        selectedTab = .player
+                                    }
                                 },
                                 onFavorite: { store.toggleFavorite(template) },
                                 onDuplicate: { store.duplicate(template) },
@@ -135,4 +140,5 @@ struct TemplateListView: View {
 #Preview {
     NavigationStack { TemplateListView(selectedTab: .constant(.templates)) }
         .environmentObject(TemplateStore())
+        .environmentObject(PlayerViewModel())
 }

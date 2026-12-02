@@ -10,7 +10,7 @@ import Combine
 /// y solo toca el TemplateStore al pulsar Guardar.
 @MainActor
 final class TemplateEditorViewModel: ObservableObject {
-    static let durations = [15, 30, 45, 60]   // minutos
+    static let durations = [0, 15, 30, 45, 60]   // minutos; 0 = sin temporizador
 
     @Published var draft: Template
     let isEditing: Bool
@@ -52,6 +52,14 @@ final class TemplateEditorViewModel: ObservableObject {
         if draft.name.count > TemplateStore.nameLimit {
             draft.name = String(draft.name.prefix(TemplateStore.nameLimit))
         }
+    }
+
+    // MARK: - Temporizador
+
+    /// Switch "Intervalos de enfoque": ciclos Pomodoro de 25 min de enfoque y 5 de descanso.
+    var usesIntervals: Bool {
+        get { draft.timer.interval != nil }
+        set { draft.timer.interval = newValue ? .pomodoro : nil }
     }
 
     // MARK: - Guardar

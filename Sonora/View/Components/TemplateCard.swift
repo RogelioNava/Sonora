@@ -9,6 +9,7 @@ import SwiftUI
 /// "Editar" usa NavigationLink(value:); la pantalla que la contiene define el destino.
 struct TemplateCard: View {
     let template: Template
+    var isPlaying = false            // muestra pausa si esta plantilla está sonando
     let onPlay: () -> Void
     let onFavorite: () -> Void
     let onDuplicate: () -> Void
@@ -103,14 +104,14 @@ struct TemplateCard: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             Button(action: onPlay) {
-                Image(systemName: "play.fill")
+                Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 11))
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(Color.cafeOscuro, in: Circle())
             }
             .padding(8)
-            .accessibilityLabel("Reproducir \(template.name)")
+            .accessibilityLabel(isPlaying ? "Pausar \(template.name)" : "Reproducir \(template.name)")
         }
         .frame(height: 112)
         .clipShape(RoundedRectangle(cornerRadius: 16))

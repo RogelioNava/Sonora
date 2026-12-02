@@ -8,17 +8,18 @@ import SwiftUI
 /// Reproductor: Rincón Lo-Fi, canción actual, mezcla de sonidos y temporizador
 /// de la plantilla activa (la última que se puso a sonar).
 struct PlayerView: View {
-    @EnvironmentObject private var store: TemplateStore
-    @AppStorage(StorageKeys.lastTemplateID) private var lastTemplateID = ""
-    @StateObject private var viewModel = PlayerViewModel()
+    @EnvironmentObject private var player: PlayerViewModel
 
     var body: some View {
         Group {
-            if let template = viewModel.template {
+            if let template = player.template {
                 ScrollView {
                     VStack(spacing: 24) {
                         roomHeader(template)
                         VStack(spacing: 28) {
+                            if let notice = player.notice {
+                                noticeBanner(notice)
+                            }
                             nowPlaying(template)
                             mixSection
                             timerSection(template)
@@ -37,9 +38,25 @@ struct PlayerView: View {
         .background(Color.fondo)
         .navigationTitle("Reproductor")
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { viewModel.load(store.template(withID: lastTemplateID)) }
-        .onChange(of: lastTemplateID) { viewModel.load(store.template(withID: lastTemplateID)) }
-        .onChange(of: viewModel.template) { viewModel.save(to: store) }
+    }
+
+    /// Aviso amable (falta un sonido, falló la música…) que se puede cerrar.
+    private func noticeBanner(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "info.circle")
+            Text(text)
+                .font(.texto(12))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                player.notice = nil
+            } label: {
+                Image(systemName: "xmark")
+            }
+            .accessibilityLabel("Cerrar aviso")
+        }
+        .foregroundStyle(Color.cafeOscuro)
+        .padding(12)
+        .background(Color.durazno.opacity(0.7), in: RoundedRectangle(cornerRadius: 14))
     }
 
     // MARK: - Secciones
@@ -88,7 +105,7 @@ struct PlayerView: View {
     private func nowPlaying(_ template: Template) -> some View {
         VStack(spacing: 16) {
             HStack(spacing: 14) {
-                AsyncImage(url: viewModel.currentTrack?.coverURL) { image in
+                AsyncImage(url: player.currentTrack?.coverURL) { image in
                     image.resizable().scaledToFill()
                 } placeholder: {
                     Image(systemName: "leaf")
@@ -106,11 +123,11 @@ struct PlayerView: View {
                         .font(.texto(10, .semiBold))
                         .tracking(1.5)
                         .foregroundStyle(Color.textoSecundario)
-                    Text(viewModel.currentTrack?.title ?? "Sin canciones")
+                    Text(player.currentTrack?.title ?? "Sin canciones")
                         .font(.titulo(20))
                         .foregroundStyle(Color.textoPrincipal)
                         .lineLimit(1)
-                    Text(viewModel.currentTrack?.artist ?? "Agrega música con el lápiz")
+                    Text(player.currentTrack?.artist ?? "Agrega música con el lápiz")
                         .font(.texto(12))
                         .foregroundStyle(Color.textoSecundario)
                         .lineLimit(1)
@@ -119,7 +136,7 @@ struct PlayerView: View {
                 Spacer()
 
                 Button {
-                    viewModel.template?.isFavorite.toggle()
+                    player.template?.isFavorite.toggle()
                 } label: {
                     Image(systemName: template.isFavorite ? "heart.fill" : "heart")
                         .font(.system(size: 20))
@@ -130,14 +147,19 @@ struct PlayerView: View {
 
             // Progreso de la canción.
             VStack(spacing: 2) {
-                Slider(value: $viewModel.elapsed, in: 0...Double(max(viewModel.currentTrack?.duration ?? 1, 1)))
+                Slider(value: $player.elapsed,
+                       in: 0...Double(max(player.currentTrack?.duration ?? 1, 1))) { editing in
+                    // Mientras se arrastra no se actualiza; al soltar, salta a ese punto.
+                    player.isSeeking = editing
+                    if !editing { player.seek(to: player.elapsed) }
+                }
                     .tint(.accion)
-                    .disabled(viewModel.currentTrack == nil)
+                    .disabled(player.currentTrack == nil)
                     .accessibilityLabel("Progreso de la canción")
                 HStack {
-                    Text(timeText(viewModel.elapsed))
+                    Text(timeText(player.elapsed))
                     Spacer()
-                    Text(viewModel.currentTrack?.formattedDuration ?? "0:00")
+                    Text(player.currentTrack?.formattedDuration ?? "0:00")
                 }
                 .font(.texto(10))
                 .foregroundStyle(Color.textoSecundario)
@@ -146,26 +168,25 @@ struct PlayerView: View {
 
             // Anterior / reproducir / siguiente.
             HStack(spacing: 40) {
-                Button(action: viewModel.previous) {
+                Button(action: player.previous) {
                     Image(systemName: "chevron.left")
                 }
-                .disabled(!viewModel.hasPrevious)
+                .disabled(!player.hasPrevious)
                 .accessibilityLabel("Canción anterior")
 
-                Button(action: viewModel.togglePlay) {
-                    Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
+                Button(action: player.togglePlay) {
+                    Image(systemName: player.isMusicPlaying ? "pause.fill" : "play.fill")
                         .font(.system(size: 22))
                         .foregroundStyle(.white)
                         .frame(width: 64, height: 64)
                         .background(Color.cafeOscuro, in: Circle())
                 }
-                .disabled(viewModel.currentTrack == nil)
-                .accessibilityLabel(viewModel.isPlaying ? "Pausar" : "Reproducir")
+                .accessibilityLabel(player.isMusicPlaying ? "Pausar" : "Reproducir")
 
-                Button(action: viewModel.next) {
+                Button(action: player.next) {
                     Image(systemName: "chevron.right")
                 }
-                .disabled(!viewModel.hasNext)
+                .disabled(!player.hasNext)
                 .accessibilityLabel("Canción siguiente")
             }
             .font(.system(size: 20, weight: .medium))
@@ -177,13 +198,13 @@ struct PlayerView: View {
         VStack(spacing: 10) {
             HStack(alignment: .bottom) {
                 SectionHeader(label: "Tu mezcla", title: "Sonidos del ambiente")
-                Text("\(viewModel.activeSoundCount) activos")
+                Text("\(player.activeSoundCount) activos")
                     .font(.texto(11))
                     .foregroundStyle(Color.textoSecundario)
                     .fixedSize()
             }
 
-            if let ambiences = viewModel.template?.ambiences.indices {
+            if let ambiences = player.template?.ambiences.indices {
                 ForEach(ambiences, id: \.self) { index in
                     SoundRow(ambience: effectiveVolume(index), showsToggle: false)
                 }
@@ -201,8 +222,9 @@ struct PlayerView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Temporizador")
                         .font(.titulo(16))
-                    Text("La música se detendrá suavemente")
+                    Text(timerStatus)
                         .font(.texto(11))
+                        .monospacedDigit()
                 }
                 .foregroundStyle(Color.cafeOscuro)
             }
@@ -211,7 +233,7 @@ struct PlayerView: View {
                 ForEach(PlayerViewModel.timerOptions, id: \.self) { minutes in
                     FilterChip(title: minutes == 60 ? "1 h" : "\(minutes) min",
                                isSelected: template.timer.duration == minutes) {
-                        viewModel.setTimer(minutes: minutes)
+                        player.setTimer(minutes: minutes)
                     }
                     .environment(\.colorScheme, .light) // el fondo amarillo no cambia de noche
                 }
@@ -224,12 +246,27 @@ struct PlayerView: View {
 
     // MARK: - Ayudas
 
+    /// "Quedan 24:13 · Enfoque 9:02", "¡Sesión completada!", etc.
+    private var timerStatus: String {
+        if player.sessionFinished { return "¡Sesión completada! Pulsa play para otra." }
+        guard let remaining = player.timerRemaining else {
+            return phaseText ?? "Sin límite de tiempo"
+        }
+        let text = "Quedan \(timeText(Double(remaining)))"
+        return phaseText.map { "\(text) · \($0)" } ?? text
+    }
+
+    private var phaseText: String? {
+        guard let phase = player.phase else { return nil }
+        return "\(phase.isRest ? "Descanso" : "Enfoque") \(timeText(Double(phase.secondsLeft)))"
+    }
+
     /// En el Reproductor el slider muestra el volumen real: un sonido apagado se ve en 0 %
     /// y al subirlo se enciende.
     private func effectiveVolume(_ index: Int) -> Binding<Ambience> {
         Binding(
             get: {
-                guard let ambiences = viewModel.template?.ambiences, ambiences.indices.contains(index) else {
+                guard let ambiences = player.template?.ambiences, ambiences.indices.contains(index) else {
                     return Ambience(id: "", name: "", icon: "speaker")
                 }
                 var shown = ambiences[index]
@@ -237,10 +274,10 @@ struct PlayerView: View {
                 return shown
             },
             set: { newValue in
-                guard let count = viewModel.template?.ambiences.count, index < count else { return }
+                guard let count = player.template?.ambiences.count, index < count else { return }
                 var changed = newValue
                 changed.isOn = newValue.volume > 0
-                viewModel.template?.ambiences[index] = changed
+                player.template?.ambiences[index] = changed
             }
         )
     }
@@ -253,4 +290,5 @@ struct PlayerView: View {
 #Preview {
     NavigationStack { PlayerView() }
         .environmentObject(TemplateStore())
+        .environmentObject(PlayerViewModel())
 }

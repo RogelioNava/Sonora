@@ -8,6 +8,7 @@ import SwiftUI
 /// Inicio: Milo, el ambiente favorito, el carrusel de plantillas y "Crear un ambiente".
 struct HomeView: View {
     @EnvironmentObject private var store: TemplateStore
+    @EnvironmentObject private var player: PlayerViewModel
     @AppStorage(StorageKeys.lastTemplateID) private var lastTemplateID = ""
     @Binding var selectedTab: AppTab
 
@@ -35,10 +36,10 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// Empieza a sonar una plantilla: la guarda como la última y abre el Reproductor.
-    // shortcut: Reanudar y Reiniciar hacen lo mismo; la diferencia llega con el audio (Fase 4).
-    private func play(_ template: Template) {
-        lastTemplateID = template.id.uuidString
+    /// Pone a sonar una plantilla y abre el Reproductor.
+    /// `restart: false` reanuda donde se quedó si ya era la que sonaba.
+    private func play(_ template: Template, restart: Bool = false) {
+        player.start(template, restart: restart)
         selectedTab = .player
     }
 
@@ -127,13 +128,17 @@ struct HomeView: View {
             Spacer()
 
             if let template {
-                Button { play(template) } label: {
-                    Image(systemName: "play.fill")
+                let isPlaying = player.isPlayingTemplate(template)
+                // Si ya suena, pausa aquí mismo; si no, la pone a sonar y abre el Reproductor.
+                Button {
+                    isPlaying ? player.pause() : play(template)
+                } label: {
+                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                         .foregroundStyle(.white)
                         .frame(width: 46, height: 46)
                         .background(Color.cafeOscuro, in: Circle())
                 }
-                .accessibilityLabel("Reproducir \(template.name)")
+                .accessibilityLabel(isPlaying ? "Pausar \(template.name)" : "Reproducir \(template.name)")
             }
         }
         .padding(14)
@@ -154,7 +159,7 @@ struct HomeView: View {
             }
 
             Button {
-                if let template { play(template) }
+                if let template { play(template, restart: true) }
             } label: {
                 Label("Reiniciar", systemImage: "arrow.counterclockwise")
                     .foregroundStyle(Color.textoPrincipal)
@@ -237,4 +242,5 @@ struct HomeView: View {
 #Preview {
     NavigationStack { HomeView(selectedTab: .constant(.home)) }
         .environmentObject(TemplateStore())
+        .environmentObject(PlayerViewModel())
 }

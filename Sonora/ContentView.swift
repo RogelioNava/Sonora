@@ -7,7 +7,12 @@ enum AppTab {
 
 /// Pestañas principales. Cada una tiene su propio NavigationStack.
 struct ContentView: View {
+    @EnvironmentObject private var store: TemplateStore
+    @EnvironmentObject private var player: PlayerViewModel
     @AppStorage(StorageKeys.hasSeenOnboarding) private var hasSeenOnboarding = false
+    @AppStorage(StorageKeys.masterVolume) private var masterVolume = 0.76
+    @AppStorage(StorageKeys.resumeLastSession) private var resumeLastSession = true
+    @AppStorage(StorageKeys.lastTemplateID) private var lastTemplateID = ""
     @State private var selectedTab = AppTab.home
 
     var body: some View {
@@ -29,6 +34,20 @@ struct ContentView: View {
                 .tag(AppTab.settings)
         }
         .tint(.accion)
+        // Al abrir la app: prepara la última plantilla y, si el ajuste lo pide, la pone a sonar.
+        .onAppear {
+            player.masterVolume = masterVolume
+            guard player.template == nil, let last = store.template(withID: lastTemplateID) else { return }
+            if resumeLastSession {
+                player.start(last, restart: true)
+            } else {
+                player.load(last)
+            }
+        }
+        .onChange(of: masterVolume) { player.masterVolume = masterVolume }
+        // El reproductor y el store se mantienen al día en ambos sentidos.
+        .onChange(of: store.templates) { player.refresh(from: store.templates) }
+        .onChange(of: player.template) { player.save(to: store) }
         // La bienvenida se muestra mientras no se haya visto (o si se pide repetirla en Ajustes).
         .fullScreenCover(isPresented: Binding(
             get: { !hasSeenOnboarding },
@@ -42,4 +61,5 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environmentObject(TemplateStore())
+        .environmentObject(PlayerViewModel())
 }
