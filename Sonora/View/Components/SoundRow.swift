@@ -25,7 +25,7 @@ struct SoundRow: View {
                 .frame(width: 56, alignment: .leading)
 
             Slider(value: $ambience.volume, in: 0...1)
-                .disabled(!ambience.isOn)
+                .disabled(showsToggle && !ambience.isOn)
                 .accessibilityLabel("Volumen de \(ambience.name)")
 
             if showsToggle {

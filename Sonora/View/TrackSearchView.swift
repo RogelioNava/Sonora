@@ -38,6 +38,12 @@ struct TrackSearchView: View {
         .onSubmit(of: .search) {
             Task { await viewModel.search() }
         }
+        .onChange(of: viewModel.searchText) {
+            // Al borrar la búsqueda (o pulsar Cancelar) vuelve el catálogo lo-fi.
+            if viewModel.searchText.isEmpty {
+                Task { await viewModel.search() }
+            }
+        }
         .task {
             // Solo la primera vez; al volver a esta pantalla se conservan los resultados.
             if case .loading = viewModel.state {
