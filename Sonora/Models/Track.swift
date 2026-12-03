@@ -17,7 +17,12 @@ struct Track: Identifiable, Hashable, Codable {
     let coverURL: URL?
     var volume = 1.0         // Volumen al 100%.
 
-    var formattedDuration: String {
-        Duration.seconds(duration).formatted(.time(pattern: .minuteSecond))
+    var formattedDuration: String { duration.minutesAndSeconds }
+}
+
+extension Int {
+    // Segundos como "m:ss" (3:58).
+    var minutesAndSeconds: String {
+        Duration.seconds(self).formatted(.time(pattern: .minuteSecond))
     }
 }

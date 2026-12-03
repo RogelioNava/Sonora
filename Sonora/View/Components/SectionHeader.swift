@@ -12,10 +12,7 @@ struct SectionHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label.uppercased())
-                .font(.texto(11, .semiBold))
-                .tracking(1.5)
-                .foregroundStyle(Color.textoSecundario)
+            SectionLabel(label)
             Text(title)
                 .font(.titulo(22))
                 .foregroundStyle(Color.textoPrincipal)

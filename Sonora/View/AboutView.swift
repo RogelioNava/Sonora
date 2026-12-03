@@ -18,13 +18,7 @@ struct AboutView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                Color.clear
-                    .frame(width: 170, height: 170)
-                    .overlay {
-                        Image(.marcaMilo).resizable().scaledToFill()
-                    }
-                    .background(Color.durazno.opacity(0.4))
-                    .clipShape(Circle())
+                MiloAvatar(size: 170)
                     .overlay { Circle().stroke(Color.salvia, lineWidth: 6) }
                     .accessibilityLabel("Milo, la mascota de Sonora")
 
@@ -77,14 +71,7 @@ struct AboutView: View {
             .padding(24)
         }
         .background(Color.fondo)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("Acerca de Sonora")
-                    .font(.titulo(20))
-                    .foregroundStyle(Color.marca)
-            }
-        }
+        .screenTitle("Acerca de Sonora", size: 20)
         .toolbar(.hidden, for: .tabBar)
     }
 }

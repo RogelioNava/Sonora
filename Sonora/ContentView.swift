@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Pestañas de la app. Se usan para saltar al Reproductor al pulsar play.
+// Pestañas de la app.
 enum AppTab {
     case home, player, templates, settings
 }
 
-/// Pestañas principales. Cada una tiene su propio NavigationStack.
+// Todas las páginas.
 struct ContentView: View {
     @EnvironmentObject private var store: TemplateStore
     @EnvironmentObject private var player: PlayerViewModel
@@ -28,7 +28,7 @@ struct ContentView: View {
                     .tabItem { Label("Reproductor", systemImage: "play") }
                     .tag(AppTab.player)
 
-                NavigationStack { TemplateListView(selectedTab: $selectedTab) }
+                NavigationStack { TemplateListView() }
                     .tabItem { Label("Plantillas", systemImage: "square.grid.2x2") }
                     .tag(AppTab.templates)
 
@@ -38,7 +38,7 @@ struct ContentView: View {
             }
             .tint(.accion)
 
-            // Splash encima de las pestañas; se desvanece y deja ver la app.
+            // Muestra del Splash.
             if showsSplash {
                 SplashView()
                     .transition(.opacity)
@@ -49,9 +49,9 @@ struct ContentView: View {
             try? await Task.sleep(for: .seconds(1.6))
             withAnimation(.easeOut(duration: 0.5)) { showsSplash = false }
         }
-        // Apariencia nocturna: encendida fuerza el modo oscuro; apagada sigue al iPhone (nil).
+        // Apariencia nocturna.
         .preferredColorScheme(nightMode ? .dark : nil)
-        // Al abrir la app: prepara la última plantilla y, si el ajuste lo pide, la pone a sonar.
+        // Al abrir la app se prepara la última plantilla y, si el ajuste está activo, se reproduce desde donde se quedó.
         .onAppear {
             player.masterVolume = masterVolume
             guard player.template == nil, let last = store.template(withID: lastTemplateID) else { return }
@@ -67,7 +67,7 @@ struct ContentView: View {
         .onChange(of: player.template) { player.save(to: store) }
         // La bienvenida se muestra mientras no se haya visto (o si se pide repetirla en Ajustes).
         .fullScreenCover(isPresented: Binding(
-            get: { !hasSeenOnboarding && !showsSplash },   // la bienvenida espera al splash
+            get: { !hasSeenOnboarding && !showsSplash },   // La bienvenida espera al Splash.
             set: { hasSeenOnboarding = !$0 }
         )) {
             OnboardingView()

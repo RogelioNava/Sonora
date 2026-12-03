@@ -81,14 +81,7 @@ struct SettingsView: View {
             .padding(.bottom, 24)
         }
         .background(Color.fondo)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("Configuración")
-                    .font(.titulo(22))
-                    .foregroundStyle(Color.marca)
-            }
-        }
+        .screenTitle("Configuración")
     }
 
     // MARK: - Piezas
@@ -96,13 +89,7 @@ struct SettingsView: View {
     /// Usuario local: no hay inicio de sesión.
     private var accountCard: some View {
         HStack(spacing: 14) {
-            Color.clear
-                .frame(width: 64, height: 64)
-                .overlay {
-                    Image(.marcaMilo).resizable().scaledToFill()
-                }
-                .background(Color.durazno.opacity(0.4))
-                .clipShape(Circle())
+            MiloAvatar()
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
@@ -123,10 +110,7 @@ struct SettingsView: View {
     /// Grupo de ajustes: etiqueta en mayúsculas y filas dentro de una tarjeta.
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title.uppercased())
-                .font(.texto(10, .semiBold))
-                .tracking(1.5)
-                .foregroundStyle(Color.textoSecundario)
+            SectionLabel(title, size: 10)
                 .padding(.leading, 14)
                 .padding(.top, 12)
             content()

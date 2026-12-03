@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-// Bienvenida de la app (revisar, por fis).
+// Bienvenida de 3 diapositivas; solo aparece la primera vez.
 struct OnboardingView: View {
     @AppStorage(StorageKeys.hasSeenOnboarding) private var hasSeenOnboarding = false
     @State private var page = 0
@@ -55,8 +55,10 @@ struct OnboardingView: View {
             Button {
                 if isLastPage { finish() } else { page += 1 }
             } label: {
-                Label(isLastPage ? "Empezar a escuchar" : "Continuar", systemImage: "chevron.right")
-                    .labelStyle(TrailingIconLabelStyle())
+                HStack(spacing: 8) {
+                    Text(isLastPage ? "Empezar a escuchar" : "Continuar")
+                    Image(systemName: "chevron.right")
+                }
                     .font(.texto(16, .semiBold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -90,7 +92,7 @@ private struct SlideView: View {
                 RoundedRectangle(cornerRadius: 32)
                     .fill(slide.color)
 
-                // Ícono al centro dentro de dos círculos suaves.
+                // Ícono.
                 Circle()
                     .fill(.white.opacity(0.35))
                     .frame(width: 170)
@@ -129,16 +131,6 @@ private struct SlideView: View {
                 .font(.texto(15))
                 .foregroundStyle(Color.textoSecundario)
                 .multilineTextAlignment(.center)
-        }
-    }
-}
-
-// Pone el ícono a la derecha del texto ("Continuar").
-private struct TrailingIconLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 8) {
-            configuration.title
-            configuration.icon
         }
     }
 }

@@ -5,12 +5,11 @@
 
 import SwiftUI
 
-/// Mis plantillas: buscador, filtros y cuadrícula de plantillas guardadas.
+// Mis plantillas (con todos sus elementos).
 struct TemplateListView: View {
     @EnvironmentObject private var store: TemplateStore
     @StateObject private var viewModel = TemplateListViewModel()
     @EnvironmentObject private var player: PlayerViewModel
-    @Binding var selectedTab: AppTab
 
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
@@ -44,14 +43,7 @@ struct TemplateListView: View {
                             TemplateCard(
                                 template: template,
                                 isPlaying: player.isPlayingTemplate(template),
-                                onPlay: {
-                                    if player.isPlayingTemplate(template) {
-                                        player.pause()
-                                    } else {
-                                        player.start(template, restart: false)
-                                        selectedTab = .player
-                                    }
-                                },
+                                onPlay: { player.togglePlayback(of: template) },   // Sin cambiar de pestaña (importante).
                                 onFavorite: { store.toggleFavorite(template) },
                                 onDuplicate: { store.duplicate(template) },
                                 onDelete: { viewModel.templateToDelete = template }
@@ -64,13 +56,8 @@ struct TemplateListView: View {
             .padding(.bottom, 24)
         }
         .background(Color.fondo)
-        .navigationBarTitleDisplayMode(.inline)
+        .screenTitle("Mis plantillas")
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("Mis plantillas")
-                    .font(.titulo(22))
-                    .foregroundStyle(Color.marca)
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink {
                     TemplateEditorView()
@@ -138,7 +125,7 @@ struct TemplateListView: View {
 }
 
 #Preview {
-    NavigationStack { TemplateListView(selectedTab: .constant(.templates)) }
+    NavigationStack { TemplateListView() }
         .environmentObject(TemplateStore())
         .environmentObject(PlayerViewModel())
 }

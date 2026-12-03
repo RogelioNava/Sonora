@@ -5,7 +5,7 @@
 
 import Foundation
 
-// Apariencia del disco, dibujada en cósigo.
+// Apariencia del disco, dibujada en código.
 struct Vinyl: Identifiable, Hashable, Codable {
     let id: Int
     let name: String

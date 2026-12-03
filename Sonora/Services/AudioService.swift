@@ -11,11 +11,12 @@ import AVFoundation
 
 final class AudioService {
     private let musicPlayer = AVPlayer()
-    private var layers: [String: AVAudioPlayer] = [:]   // id del sonido para que se muestre en el reproductor.
+    private var layers: [String: AVAudioPlayer] = [:]   // id del sonido → su reproductor
     private var chimesPlayer: AVAudioPlayer?
     private var statusObservation: NSKeyValueObservation?
+    private var itemObservers: [NSObjectProtocol] = []    // avisos de la canción cargada
     private var fadeTimer: Timer?
-    private var fadeID = 0   // Para las transiciones entre enfoque y pausa/play.
+    private var fadeID = 0   // cambia con cada fundido nuevo, para ignorar los anteriores
 
     // Segundos reproducidos de la canción actual.
     var onProgress: ((Double) -> Void)?
@@ -25,25 +26,14 @@ final class AudioService {
     var onMusicError: (() -> Void)?
 
     init() {
-        do {
-            // .playback - suena aunque el iPhone esté en silencio y con la pantalla bloqueada.
-            try AVAudioSession.sharedInstance().setCategory(.playback)
-        } catch {
-            print("No se pudo configurar la sesión de audio: \(error)")
-        }
+        // .playback: suena aunque el iPhone esté en silencio y con la pantalla bloqueada.
+        // Si fallara, iOS usa su sesión por defecto y la app sigue sonando, así que no hay que avisar.
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
 
         // Callbacks de AVFoundation.
         musicPlayer.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600),
                                             queue: .main) { [weak self] time in
             Task { @MainActor [weak self] in self?.onProgress?(time.seconds) }
-        }
-        NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification,
-                                               object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor [weak self] in self?.onTrackEnd?() }
-        }
-        NotificationCenter.default.addObserver(forName: AVPlayerItem.failedToPlayToEndTimeNotification,
-                                               object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor [weak self] in self?.onMusicError?() }
         }
     }
 
@@ -55,6 +45,19 @@ final class AudioService {
                 Task { @MainActor [weak self] in self?.onMusicError?() }
             }
         }
+        // Se escucha solo a esta canción: así la preview de "Elige una melodía" (otro
+        // AudioService) no confunde al Reproductor cuando termina o falla.
+        itemObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        itemObservers = [
+            NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification,
+                                                   object: item, queue: .main) { [weak self] _ in
+                Task { @MainActor [weak self] in self?.onTrackEnd?() }
+            },
+            NotificationCenter.default.addObserver(forName: AVPlayerItem.failedToPlayToEndTimeNotification,
+                                                   object: item, queue: .main) { [weak self] _ in
+                Task { @MainActor [weak self] in self?.onMusicError?() }
+            },
+        ]
         musicPlayer.replaceCurrentItem(with: item)
     }
 
@@ -109,7 +112,7 @@ final class AudioService {
     }
 
     // Arreglos en las capas ambientales
-    //Ajusta las capas a la mezcla: crea las que hacen falta, cambia volúmenes y quita las apagadas.
+    // Ajusta las capas a la mezcla: crea las que hacen falta, cambia volúmenes y quita las apagadas.
     func updateLayers(_ ambiences: [Ambience], master: Double, isPlaying: Bool) -> [String] {
         var missing: [String] = []
 
@@ -143,7 +146,7 @@ final class AudioService {
             }
         }
 
-        // Capas que apagadas.
+        // Quita las capas que ya no están en la mezcla.
         let ids = Set(ambiences.map(\.id))
         for id in layers.keys where !ids.contains(id) {
             layers[id]?.stop()

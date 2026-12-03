@@ -31,7 +31,7 @@ struct PlayerView: View {
                 .ignoresSafeArea(edges: .top)
             } else {
                 EmptyStateView(title: "Elige un ambiente",
-                               message: "Pulsa play en una plantilla de Inicio o de Mis plantillas.",
+                               message: "Elige una plantilla en Inicio o en Mis plantillas.",
                                systemImage: "play.circle")
             }
         }
@@ -44,11 +44,6 @@ struct PlayerView: View {
         } message: {
             Text("Volverás a la primera canción y perderás el avance del temporizador.")
         }
-    }
-
-    // Reiniciar siempre pide confirmación: el ícono no tiene texto y no se puede deshacer.
-    private func restartTapped() {
-        confirmsRestart = true
     }
 
     // Avisos al usuario.
@@ -147,7 +142,8 @@ struct PlayerView: View {
 
                 // Reiniciar sesión, junto al corazón: los dos actúan sobre el ambiente, no la canción.
                 // Siempre visible (atenuado si no hay nada que reiniciar) para que el corazón no se mueva.
-                Button(action: restartTapped) {
+                // Siempre pide confirmación: el ícono no tiene texto y no se puede deshacer.
+                Button { confirmsRestart = true } label: {
                     Image(systemName: "arrow.counterclockwise")
                         .font(.system(size: 18, weight: .medium))
                         .foregroundStyle(Color.textoPrincipal)
@@ -180,7 +176,7 @@ struct PlayerView: View {
                     .disabled(player.currentTrack == nil)
                     .accessibilityLabel("Progreso de la canción")
                 HStack {
-                    Text(timeText(player.elapsed))
+                    Text(Int(player.elapsed).minutesAndSeconds)
                     Spacer()
                     Text(player.currentTrack?.formattedDuration ?? "0:00")
                 }
@@ -245,7 +241,7 @@ struct PlayerView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Temporizador")
                         .font(.titulo(16))
-                    Text(timerStatus)
+                    Text(player.timerStatus)
                         .font(.texto(11))
                         .monospacedDigit()
                 }
@@ -267,45 +263,14 @@ struct PlayerView: View {
         .background(Color.amarillo.opacity(0.6), in: RoundedRectangle(cornerRadius: 20))
     }
 
-    // Ayudas
-    private var timerStatus: String {
-        if player.sessionFinished { return "¡Sesión completada! Pulsa play para otra." }
-        guard let remaining = player.timerRemaining else {
-            return phaseText ?? "Sin límite de tiempo"
-        }
-        let text = "Quedan \(timeText(Double(remaining)))"
-        return phaseText.map { "\(text) · \($0)" } ?? text
-    }
-
-    private var phaseText: String? {
-        guard let phase = player.phase else { return nil }
-        return "\(phase.isRest ? "Descanso" : "Enfoque") \(timeText(Double(phase.secondsLeft)))"
-    }
-
-    /// En el Reproductor el slider muestra el volumen real: un sonido apagado se ve en 0 %
-    /// y al subirlo se enciende.
+    // El slider de cada sonido lee y escribe a través del ViewModel.
     private func effectiveVolume(_ index: Int) -> Binding<Ambience> {
         Binding(
-            get: {
-                guard let ambiences = player.template?.ambiences, ambiences.indices.contains(index) else {
-                    return Ambience(id: "", name: "", icon: "speaker")
-                }
-                var shown = ambiences[index]
-                if !shown.isOn { shown.volume = 0 }
-                return shown
-            },
-            set: { newValue in
-                guard let count = player.template?.ambiences.count, index < count else { return }
-                var changed = newValue
-                changed.isOn = newValue.volume > 0
-                player.template?.ambiences[index] = changed
-            }
+            get: { player.shownAmbience(at: index) },
+            set: { player.setMix($0, at: index) }
         )
     }
 
-    private func timeText(_ seconds: Double) -> String {
-        Duration.seconds(Int(seconds)).formatted(.time(pattern: .minuteSecond))
-    }
 }
 
 #Preview {

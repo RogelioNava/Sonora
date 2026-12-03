@@ -2,11 +2,10 @@
 //  LoadStateViews.swift
 //  Sonora
 //
-//
 
 import SwiftUI
 
-//  Vistas reutilizables para los estados de carga, lista vacía y error.
+// Vistas reutilizables para los estados de carga, lista vacía y error.
 struct LoadingView: View {
     var message = "Cargando…"
 

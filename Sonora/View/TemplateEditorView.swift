@@ -5,13 +5,14 @@
 
 import SwiftUI
 
-/// Nuevo ambiente / Editar ambiente: el mismo formulario en dos modos.
+// Formulario para "Nuevo ambiente" o "Editar ambiente". Es el mismo (corroborar si les gusta que sea así o si quieren agregar algo diferente).
 struct TemplateEditorView: View {
     @EnvironmentObject private var store: TemplateStore
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel: TemplateEditorViewModel
 
-    /// Sin plantilla abre "Nuevo ambiente"; con plantilla, "Editar ambiente".
+    // Sin plantilla se abre "Nuevo ambiente".
+    // Con la plantilla ya creada se abre "Editar ambiente".
     init(template: Template? = nil) {
         _viewModel = StateObject(wrappedValue: TemplateEditorViewModel(template: template))
     }
@@ -38,22 +39,14 @@ struct TemplateEditorView: View {
             .padding(20)
         }
         .background(Color.fondo)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text(viewModel.isEditing ? "Editar ambiente" : "Nuevo ambiente")
-                    .font(.titulo(20))
-                    .foregroundStyle(Color.marca)
-            }
-        }
+        .screenTitle(viewModel.isEditing ? "Editar ambiente" : "Nuevo ambiente", size: 20)
         .toolbar(.hidden, for: .tabBar)
         .onAppear {
             viewModel.loadCatalog(ambiences: store.ambiences, vinyls: store.vinyls)
         }
     }
 
-    // MARK: - Secciones
-
+    // Secciones del formularioo.
     private var vinylHeader: some View {
         VStack(spacing: 12) {
             VinylView(vinyl: viewModel.draft.vinyl)
@@ -61,7 +54,7 @@ struct TemplateEditorView: View {
                 .font(.custom("Lora-Regular", size: 12).italic())
                 .foregroundStyle(Color.cafeOscuro)
 
-            // Selector de vinilo: un círculo por diseño; el elegido lleva un anillo.
+            // Selector de vinilo.
             HStack(spacing: 14) {
                 ForEach(store.vinyls) { vinyl in
                     Button {
@@ -87,13 +80,10 @@ struct TemplateEditorView: View {
         .background(viewModel.draft.purpose.color.opacity(0.7), in: RoundedRectangle(cornerRadius: 28))
     }
 
-    /// Propósito del PRD: cambia el color y el ícono de la plantilla.
+    // Cambia de color y el ícono de la plantilla (dependiendo del propósito).
     private var purposeSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("PROPÓSITO")
-                .font(.texto(11, .semiBold))
-                .tracking(1.5)
-                .foregroundStyle(Color.textoSecundario)
+            SectionLabel("Propósito")
             HStack(spacing: 8) {
                 ForEach(Template.Purpose.allCases, id: \.self) { purpose in
                     FilterChip(title: purpose.rawValue,
@@ -109,10 +99,7 @@ struct TemplateEditorView: View {
 
     private var nameSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("NOMBRE DE LA PLANTILLA")
-                .font(.texto(11, .semiBold))
-                .tracking(1.5)
-                .foregroundStyle(Color.textoSecundario)
+            SectionLabel("Nombre de la plantilla")
 
             HStack {
                 TextField("Mi rincón tranquilo", text: $viewModel.draft.name)

@@ -9,12 +9,12 @@ import SwiftUI
 struct VinylView: View {
     let vinyl: Vinyl
     var size: CGFloat = 96
-    var isSpinning = false     // gira mientras suena
+    var isSpinning = false     // Animación para que gire mientras suena.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         // TimelineView redibuja en cada cuadro solo mientras gira (una vuelta cada 4 s).
-        // Con "Reducir movimiento" activado en el iPhone, el disco no gira.
+
         TimelineView(.animation(paused: !isSpinning || reduceMotion)) { context in
             disc
                 .rotationEffect(.degrees(context.date.timeIntervalSinceReferenceDate * 90))
@@ -45,7 +45,7 @@ struct VinylView: View {
                 .fill(Color(hex: vinyl.discHex))
                 .frame(width: size * 0.08)
 
-            // Un brillo fuera del centro: sin él, un disco que gira se ve quieto.
+            // Brillo para que se vea el movimiento.
             Capsule()
                 .fill(.white.opacity(0.22))
                 .frame(width: size * 0.06, height: size * 0.2)

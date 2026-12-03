@@ -6,19 +6,16 @@ Guía práctica para agregar y usar imágenes, colores, audio, fuentes y GIF. El
 
 Cada asset tiene un **ID** único que es, a la vez:
 
-1. el nombre del archivo o del set en Xcode,
-2. su entrada en `Sonora/Models/Asset.swift`, y
-3. su fila en el inventario de la guía.
+1. el nombre del archivo o del set en Xcode, y
+2. su fila en el inventario de la guía.
 
-El registro indica dónde vive cada asset:
+Cómo se usa cada tipo en el código:
 
-| Origen | Para qué | Ejemplo |
+| Tipo | Dónde vive | Cómo se usa |
 | --- | --- | --- |
-| `.catalog` | Imágenes y colores en `Assets.xcassets` | `Asset.milo` |
-| `.bundle(ext:)` | Archivos en `Resources/`: audio, fuentes, GIF | `Asset.chimes` |
-| `.remote(api, id:)` | Recursos servidos por Jamendo o Magnific; solo se guarda el ID del proveedor | `.remote(.jamendo, id: "123456")` |
-
-Para cambiar un asset de local a API, o al revés, basta con cambiar su línea en `Asset.swift`; las pantallas no se tocan.
+| Imágenes y colores | `Assets.xcassets` | Directo, con los símbolos que genera Xcode: `Image(.marcaMilo)`, `Color(.colorSalvia)` (o los nombres cortos de `Theme.swift`, como `Color.salvia`) |
+| Audio empaquetado | `Resources/Audio/` | Con `Asset` (`Models/Asset.swift`): `Asset.chimes.bundleURL`. Las capas ambientales arman su `Asset` desde su `id` en `sonora.json` |
+| Música | Openverse (catálogo de Jamendo) | Por streaming desde `track.audioURL`; no hay archivo en el repositorio |
 
 ## Reglas de nombres
 
@@ -47,13 +44,13 @@ Conservar los originales (editables, WAV maestros, licencias) en la ubicación c
 
 ```swift
 // Imagen del catálogo
-Image(Asset.milo.id)
+Image(.marcaMilo)
     .resizable()
     .scaledToFit()
     .accessibilityLabel("Milo, la mascota de Sonora")
 
 // Color del catálogo
-Color("color_fondo_principal")
+Color.fondo   // definido en Theme.swift a partir de Color(.colorFondoPrincipal)
 
 // Fuente
 Text("Sonora").font(.custom("Lora-SemiBold", size: 34)) // nombre PostScript: confírmalo en el Catálogo Tipográfico de la Mac
@@ -63,8 +60,8 @@ if let url = Asset.chimes.bundleURL { /* reproducir */ }
 
 // Música: se reproduce por streaming desde track.audioURL (Openverse)
 
-// Capas ambientales, en orden: Lluvia, Café, Bosque, Viento, Vinilo
-for layer in Asset.ambientLayers { print(layer.id, layer.bundleURL != nil) }
+// Capa ambiental: su archivo se llama igual que su id en sonora.json
+let lluvia = Asset(id: "ambiente_lluvia", ext: "m4a").bundleURL
 ```
 
 **GIF:** `Image` de SwiftUI solo muestra el primer cuadro. Para animarlo hace falta un componente de reproducción, todavía no implementado. Mientras tanto, las animaciones del diseño (disco girando, lluvia, indicador de carga) se hacen con SwiftUI.
@@ -74,16 +71,15 @@ for layer in Asset.ambientLayers { print(layer.id, layer.bundleURL != nil) }
 1. **Licencia.** Confirma autoría y permiso de uso, y regístralos en la fila del inventario de la guía.
 2. **Nombre.** Usa el ID del inventario. Si el asset es nuevo, agrega su fila a la guía.
 3. **Archivo.** Colócalo en su carpeta según la tabla de formatos. En el catálogo, crea el set desde Xcode, con *Provides Namespace* desactivado en el grupo.
-4. **Registro.** Si es nuevo, agrega una línea en `Models/Asset.swift`:
+4. **Registro.** Las imágenes y los colores no necesitan registro. Un audio nuevo que se use desde el código lleva una línea en `Models/Asset.swift`:
    ```swift
-   static let lluviaAnimada = Asset(id: "animacion_lluvia", source: .bundle(ext: "gif"))
+   static let campanaNueva = Asset(id: "aviso_campana", ext: "m4a")
    ```
-5. **Limpieza.** Borra el archivo `.keep-…` de la carpeta cuando llegue su primer asset real.
+5. **Carpeta.** Si la carpeta de su tipo no existe (por ejemplo `Resources/Animaciones/`), créala dentro de `Sonora/`.
 6. **Verificación.** Compila. Comprueba que la imagen aparece o que `bundleURL` no es `nil`, y revisa el modo nocturno.
 
-## Assets de API (Jamendo, Magnific)
+## Música de la API (Openverse / Jamendo)
 
-- La app guarda solo el ID del proveedor. La clave de acceso vive en un servidor propio o en el script de descarga, nunca en la app ni en el repositorio.
-- **Jamendo:** solo streaming y solo para uso no comercial. No se puede guardar el contenido ni ofrecerlo sin conexión. Hay que acreditar al artista y a Jamendo, con enlace a cada pista.
-- **Magnific:** se descarga durante el desarrollo y se empaqueta como archivo local, con su licencia guardada. Las licencias gratuitas exigen atribución.
+- La app guarda solo los datos de cada canción (título, artista, duración y URLs), nunca el audio. Openverse no necesita clave.
+- **Jamendo:** solo streaming y solo para uso no comercial. No se puede guardar el contenido ni ofrecerlo sin conexión. Hay que acreditar al artista y a Jamendo.
 - Todo crédito obligatorio aparece en la pantalla **Acerca de Sonora**.

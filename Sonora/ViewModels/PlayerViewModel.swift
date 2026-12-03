@@ -66,6 +66,49 @@ final class PlayerViewModel: ObservableObject {
         isPlaying && template?.id == other.id
     }
 
+    /// Play/pausa de una tarjeta (Inicio y Mis plantillas): si suena, pausa; si no, la pone a sonar.
+    func togglePlayback(of other: Template) {
+        if isPlayingTemplate(other) {
+            pause()
+        } else {
+            start(other, restart: false)
+        }
+    }
+
+    /// Texto de la tarjeta del temporizador: "Quedan 24:13 · Enfoque 9:02", "¡Sesión completada!"…
+    var timerStatus: String {
+        if sessionFinished { return "¡Sesión completada! Pulsa play para otra." }
+        var phaseText: String?
+        if let phase {
+            phaseText = "\(phase.isRest ? "Descanso" : "Enfoque") \(phase.secondsLeft.minutesAndSeconds)"
+        }
+        guard let remaining = timerRemaining else {
+            return phaseText ?? "Sin límite de tiempo"
+        }
+        let text = "Quedan \(remaining.minutesAndSeconds)"
+        return phaseText.map { "\(text) · \($0)" } ?? text
+    }
+
+    // MARK: - Mezcla en el Reproductor
+
+    /// En el Reproductor cada slider muestra el volumen real: un sonido apagado se ve en 0 %.
+    func shownAmbience(at index: Int) -> Ambience {
+        guard let ambiences = template?.ambiences, ambiences.indices.contains(index) else {
+            return Ambience(id: "", name: "", icon: "speaker")
+        }
+        var shown = ambiences[index]
+        if !shown.isOn { shown.volume = 0 }
+        return shown
+    }
+
+    /// Mover el slider cambia el volumen; subirlo desde 0 enciende el sonido y bajarlo a 0 lo apaga.
+    func setMix(_ ambience: Ambience, at index: Int) {
+        guard let count = template?.ambiences.count, index < count else { return }
+        var changed = ambience
+        changed.isOn = ambience.volume > 0
+        template?.ambiences[index] = changed
+    }
+
     /// Hay algo que reiniciar: la música o el temporizador ya avanzaron.
     var canRestart: Bool {
         template != nil && (timerElapsed > 0 || currentIndex > 0 || elapsed > 1 || sessionFinished)

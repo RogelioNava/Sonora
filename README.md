@@ -25,19 +25,20 @@ No hace falta configurar nada: la música viene de una API pública sin clave. P
 | --- | --- |
 | Splash | Logo de Sonora al abrir la app (continúa la pantalla de arranque de iOS) y la frase "Tu rincón para bajar el ritmo". |
 | Bienvenida | Tres diapositivas que solo aparecen la primera vez (se pueden repetir desde Ajustes). |
-| Inicio | Reproducir o pausar el ambiente favorito sin salir de Inicio (reanuda donde se quedó; su vinilo gira mientras suena). Las tarjetas abren el Reproductor sin empezar a sonar. Ver las plantillas guardadas y crear una nueva. |
+| Inicio | Reproducir o pausar el ambiente favorito sin salir de Inicio (reanuda donde se quedó; su vinilo gira mientras suena). Las tarjetas la ponen a sonar y abren el Reproductor. Ver las plantillas guardadas y crear una nueva. |
 | Reproductor | Música con anterior / play / siguiente y barra de progreso, reiniciar sesión (↺ junto al corazón, con confirmación), volumen de cada sonido, temporizador con cuenta atrás. Reiniciar vive aquí y no en Inicio porque solo aquí se ve cuánto avanzó la sesión. |
 | Mis plantillas | Buscar, filtrar favoritas, reproducir, editar, duplicar y eliminar (con confirmación). |
 | Nuevo / Editar ambiente | Vinilo, nombre (máx. 32 caracteres), propósito, playlist, mezcla de sonidos, temporizador, intervalos y alarma. |
-| Elige una melodía | Busca canciones y arma la playlist: agregar, quitar y reordenar. |
+| Elige una melodía | Busca canciones y arma la playlist: agregar, quitar y reordenar. Tocar la portada reproduce una muestra de 15 segundos. |
 | Configuración y Acerca de | Volumen general, retomar la última sesión, apariencia nocturna, alarma y la historia de la app. |
 
 ### Ajustes posteriores de UX/UI
 
 Después de las revisiones en equipo se hicieron estos ajustes para mejorar la experiencia y la interfaz:
 
-- **Una sola regla en Inicio:** los botones actúan en la misma pantalla y las tarjetas llevan a otra. Play/pausa ya no cambia al Reproductor; tocar la tarjeta del ambiente favorito o las del carrusel abre el Reproductor sin empezar a sonar.
+- **Una sola regla en Inicio:** los botones actúan en la misma pantalla y las tarjetas llevan a otra. Play/pausa ya no cambia al Reproductor (ni en Inicio ni en Mis plantillas); tocar la tarjeta del ambiente favorito o las del carrusel pone el ambiente a sonar y abre el Reproductor (si ya sonaba, sigue donde iba).
 - **Sin botones Reanudar y Reiniciar en Inicio:** reanudar ya lo hace play/pausa, y reiniciar se movió al Reproductor (↺ junto al corazón), donde se ve cuánto avanzó la sesión. Pide confirmación porque no se puede deshacer, y aparece atenuado cuando no hay nada que reiniciar.
+- **Muestra de canciones:** en "Elige una melodía", tocar la portada de una canción reproduce 15 segundos para escucharla antes de agregarla (pausa el ambiente que estuviera sonando).
 - **Vinilo animado:** el disco de "Mi ambiente favorito" gira mientras suena y se detiene al pausar (no gira si el iPhone tiene activado "Reducir movimiento").
 - **Configuración más limpia:** Milo aparece en un círculo, se quitó la etiqueta "Tu cuenta" y el pie muestra el logo de Sonora, con versión nocturna.
 
@@ -61,7 +62,8 @@ Sonora/
 │   └── StorageKeys.swift            # Claves de UserDefaults
 ├── View/            # Una vista por pantalla
 │   └── Components/  # Reutilizables: TemplateCard, SoundRow, FilterChip, PrimaryButton,
-│                    # SectionHeader, SettingRow, VinylView, LoadStateViews…
+│                    # SectionHeader, SectionLabel, SettingRow, VinylView, MiloAvatar,
+│                    # ScreenTitle, LoadStateViews…
 ├── Theme/Theme.swift                # Colores (Color Sets claro/nocturno) y fuentes (Lora, DM Sans)
 └── Resources/       # Fuentes, JSON local y audio
 ```

@@ -74,6 +74,5 @@ extension Font {
         case regular = "Regular"
         case medium = "Medium"
         case semiBold = "SemiBold"
-        case bold = "Bold"
     }
 }

@@ -14,17 +14,6 @@ struct TemplateCard: View {
     let onDuplicate: () -> Void
     let onDelete: () -> Void
 
-    private var subtitle: String {
-        let music = template.playlist.first?.title ?? "Sin canciones"
-        let sounds = template.ambiences
-            .filter { $0.isOn && $0.volume > 0 }
-            .sorted { $0.volume > $1.volume }
-            .prefix(2)
-            .map(\.name)
-            .joined(separator: " + ")
-        return sounds.isEmpty ? music : "\(music) · \(sounds)"
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             cover
@@ -35,7 +24,7 @@ struct TemplateCard: View {
                         .font(.titulo(15))
                         .foregroundStyle(Color.textoPrincipal)
                         .lineLimit(1)
-                    Text(subtitle)
+                    Text(template.summary)
                         .font(.texto(10))
                         .foregroundStyle(Color.textoSecundario)
                         .lineLimit(1)

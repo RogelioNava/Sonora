@@ -31,16 +31,14 @@ struct HomeView: View {
             .padding(.bottom, 24)
         }
         .background(Color.fondo)
-        .navigationTitle("Inicio")          // Texto del botón "atrás" en las pantallas. siguientes
+        .navigationTitle("Inicio")          // Texto del botón "atrás" en las pantallas siguientes.
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    // Las tarjetas llevan al Reproductor con esa plantilla, sin empezar a sonar
-    // (los botones actúan aquí; las tarjetas cambian de pantalla).
+    // Las tarjetas llevan al Reproductor con esa plantilla ya sonando.
+    // Si era la que sonaba, sigue donde iba (no se reinicia).
     private func openPlayer(_ template: Template) {
-        if player.template?.id != template.id {
-            player.load(template)
-        }
+        player.start(template, restart: false)
         selectedTab = .player
     }
 
@@ -134,7 +132,7 @@ struct HomeView: View {
                 let isPlaying = player.isPlayingTemplate(template)
                 // Play / pausa aquí mismo, sin cambiar de pestaña.
                 Button {
-                    isPlaying ? player.pause() : player.start(template, restart: false)
+                    player.togglePlayback(of: template)
                 } label: {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                         .foregroundStyle(.white)
@@ -153,7 +151,7 @@ struct HomeView: View {
             if let template { openPlayer(template) }
         }
         .accessibilityAddTraits(template == nil ? [] : .isButton)
-        .accessibilityHint(template == nil ? "" : "Abre el Reproductor")
+        .accessibilityHint(template == nil ? "" : "La reproduce y abre el Reproductor")
     }
 
     private var carousel: some View {
@@ -161,7 +159,7 @@ struct HomeView: View {
             HStack(alignment: .bottom) {
                 SectionHeader(label: "Tus rincones", title: "Plantillas guardadas")
                 NavigationLink {
-                    TemplateListView(selectedTab: $selectedTab)
+                    TemplateListView()
                 } label: {
                     Text("Ver todas")
                         .font(.texto(12, .semiBold))
@@ -182,7 +180,7 @@ struct HomeView: View {
                                 TemplateMiniCard(template: template)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityHint("Abre el Reproductor")
+                            .accessibilityHint("La reproduce y abre el Reproductor")
                         }
                     }
                 }

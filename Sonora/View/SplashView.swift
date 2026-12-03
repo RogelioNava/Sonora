@@ -5,8 +5,7 @@
 
 import SwiftUI
 
-/// Splash: continúa la pantalla de arranque de iOS (mismo logo en el mismo lugar)
-/// y añade la frase de bienvenida antes de entrar a la app.
+// Con su logo y frase de bienvenida (confirmar si se queda o se va).
 struct SplashView: View {
     @State private var showsTagline = false
 
@@ -14,7 +13,6 @@ struct SplashView: View {
         ZStack {
             Color(.colorSplash)
 
-            // 240 pt = tamaño natural del logo, igual que en la pantalla de arranque de iOS.
             Image(.splashLogo)
                 .resizable()
                 .scaledToFit()
@@ -29,11 +27,7 @@ struct SplashView: View {
                         .opacity(showsTagline ? 1 : 0)
                 }
         }
-        // Toda la pantalla, sin márgenes de seguridad: iOS centra el logo de arranque en la
-        // pantalla completa; centrarlo solo en la zona segura lo movía unos 14 pt al cambiar.
-        .ignoresSafeArea()
-        // Siempre en crema, como la pantalla de arranque de iOS (que no puede leer el
-        // ajuste de Apariencia nocturna). Así no hay salto de color al abrir.
+        .ignoresSafeArea() // Toda la pantalla.
         .environment(\.colorScheme, .light)
         .onAppear {
             withAnimation(.easeIn(duration: 0.6)) { showsTagline = true }

@@ -36,7 +36,7 @@ struct SettingRow<Trailing: View>: View {
             trailing
         }
         .padding(12)
-        .contentShape(Rectangle())   // toda la fila responde al toque, no solo el texto
+        .contentShape(Rectangle())   // Toda la tarjeta respponde.
         .tint(.accion)
     }
 }

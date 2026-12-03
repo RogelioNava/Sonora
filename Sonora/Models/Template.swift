@@ -12,14 +12,26 @@ struct Template: Identifiable, Hashable, Codable {
     var name: String
     var purpose: Purpose
     var playlist: [Track]
-    var ambiences: [Ambience]        // Se pueden poner arias capas a la vez.
+    var ambiences: [Ambience]        // Varias capas suenan a la vez.
     var timer: FocusTimer
     var vinyl: Vinyl                 // Color del vinilo.
     var isFavorite = false
 
     // Sonidos encendidos y con volumen.
     var activeSoundCount: Int {
-        ambiences.filter { $0.isOn && $0.volume > 0 }.count
+        ambiences.filter(\.isAudible).count
+    }
+
+    // "Piano lento · Lluvia + Vinilo": primera canción y los dos sonidos más altos.
+    var summary: String {
+        let music = playlist.first?.title ?? "Sin canciones"
+        let sounds = ambiences
+            .filter(\.isAudible)
+            .sorted { $0.volume > $1.volume }
+            .prefix(2)
+            .map(\.name)
+            .joined(separator: " + ")
+        return sounds.isEmpty ? music : "\(music) · \(sounds)"
     }
 
     // Propósito del ambiente (para qué se usa).
