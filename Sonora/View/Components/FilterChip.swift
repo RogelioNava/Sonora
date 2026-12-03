@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Chip seleccionable: filtros de Mis plantillas y, más adelante, duraciones del temporizador.
+// Filtros de Mis plantillas y duraciones del temporizador.
 struct FilterChip: View {
     let title: String
     var systemImage: String?

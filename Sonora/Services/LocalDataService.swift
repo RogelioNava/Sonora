@@ -5,14 +5,13 @@
 
 import Foundation
 
-/// Lo que no viene de la API: sonidos ambientales, vinilos y plantillas de ejemplo.
+// Lo que no viene de la API.
 struct LocalCatalog: Codable {
     let ambiences: [Ambience]
     let vinyls: [Vinyl]
     let templates: [Template]
 }
 
-/// Lee Resources/Data/sonora.json del paquete de la app.
 struct LocalDataService {
     enum LocalDataError: LocalizedError {
         case missingFile

@@ -5,8 +5,7 @@
 
 import SwiftUI
 
-/// Fila de ajuste: ícono en un cuadro de color, título, subtítulo y un control a la derecha
-/// (switch, menú, flecha…). Se usa en Configuración y en Temporizador y alarma.
+// Fila de ajuste: ícono en un cuadro de color, título, subtítulo y un control a la derecha
 struct SettingRow<Trailing: View>: View {
     let icon: String
     let color: Color

@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Inicio: Milo, el ambiente favorito, el carrusel de plantillas y "Crear un ambiente".
+// Pantalla de Inicio.
 struct HomeView: View {
     @EnvironmentObject private var store: TemplateStore
     @EnvironmentObject private var player: PlayerViewModel
@@ -19,7 +19,6 @@ struct HomeView: View {
             VStack(spacing: 22) {
                 header
                 favoriteCard(featured)
-                actionButtons(featured)
                 carousel
                 createCard
 
@@ -32,22 +31,24 @@ struct HomeView: View {
             .padding(.bottom, 24)
         }
         .background(Color.fondo)
-        .navigationTitle("Inicio")          // texto del botón "atrás" en las pantallas siguientes
+        .navigationTitle("Inicio")          // Texto del botón "atrás" en las pantallas. siguientes
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// Pone a sonar una plantilla y abre el Reproductor.
-    /// `restart: false` reanuda donde se quedó si ya era la que sonaba.
-    private func play(_ template: Template, restart: Bool = false) {
-        player.start(template, restart: restart)
+    // Las tarjetas llevan al Reproductor con esa plantilla, sin empezar a sonar
+    // (los botones actúan aquí; las tarjetas cambian de pantalla).
+    private func openPlayer(_ template: Template) {
+        if player.template?.id != template.id {
+            player.load(template)
+        }
         selectedTab = .player
     }
 
-    // MARK: - Secciones
+    // Secciones
 
     private var header: some View {
         ZStack(alignment: .top) {
-            // Hojas decorativas en las esquinas.
+            // Decoración.
             HStack {
                 Image(systemName: "leaf.fill").rotationEffect(.degrees(-30))
                 Spacer()
@@ -79,7 +80,7 @@ struct HomeView: View {
         }
     }
 
-    /// Milo dentro de un arco, sobre una colina, con notas musicales a los lados.
+    // Imagen del inicio.
     private var miloArch: some View {
         ZStack(alignment: .bottom) {
             Ellipse()
@@ -112,8 +113,10 @@ struct HomeView: View {
 
     private func favoriteCard(_ template: Template?) -> some View {
         HStack(spacing: 14) {
+            // El disco gira mientras esta plantilla suena.
             VinylView(vinyl: template?.vinyl ?? .placeholder,
-                      size: 52)
+                      size: 52,
+                      isSpinning: template.map { player.isPlayingTemplate($0) } ?? false)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Mi ambiente favorito")
@@ -129,9 +132,9 @@ struct HomeView: View {
 
             if let template {
                 let isPlaying = player.isPlayingTemplate(template)
-                // Si ya suena, pausa aquí mismo; si no, la pone a sonar y abre el Reproductor.
+                // Play / pausa aquí mismo, sin cambiar de pestaña.
                 Button {
-                    isPlaying ? player.pause() : play(template)
+                    isPlaying ? player.pause() : player.start(template, restart: false)
                 } label: {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                         .foregroundStyle(.white)
@@ -144,34 +147,13 @@ struct HomeView: View {
         .padding(14)
         .background(Color.tarjeta, in: RoundedRectangle(cornerRadius: 22))
         .shadow(color: .black.opacity(0.06), radius: 8, y: 4)
-    }
-
-    private func actionButtons(_ template: Template?) -> some View {
-        HStack(spacing: 12) {
-            Button {
-                if let template { play(template) }
-            } label: {
-                Label("Reanudar", systemImage: "arrow.clockwise")
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.accion, in: Capsule())
-            }
-
-            Button {
-                if let template { play(template, restart: true) }
-            } label: {
-                Label("Reiniciar", systemImage: "arrow.counterclockwise")
-                    .foregroundStyle(Color.textoPrincipal)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.tarjeta, in: Capsule())
-                    .overlay { Capsule().stroke(Color.arena, lineWidth: 1) }
-            }
+        // Tocar la tarjeta (fuera del botón) abre el Reproductor con esta plantilla.
+        .contentShape(RoundedRectangle(cornerRadius: 22))
+        .onTapGesture {
+            if let template { openPlayer(template) }
         }
-        .font(.titulo(14))
-        .disabled(template == nil)
-        .opacity(template == nil ? 0.5 : 1)
+        .accessibilityAddTraits(template == nil ? [] : .isButton)
+        .accessibilityHint(template == nil ? "" : "Abre el Reproductor")
     }
 
     private var carousel: some View {
@@ -196,7 +178,7 @@ struct HomeView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
                         ForEach(store.templates) { template in
-                            Button { play(template) } label: {
+                            Button { openPlayer(template) } label: {
                                 TemplateMiniCard(template: template)
                             }
                             .buttonStyle(.plain)

@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Bienvenida de 3 diapositivas. Se muestra solo la primera vez que se abre la app.
+// Bienvenida de la app (revisar, por fis).
 struct OnboardingView: View {
     @AppStorage(StorageKeys.hasSeenOnboarding) private var hasSeenOnboarding = false
     @State private var page = 0
@@ -73,7 +73,7 @@ struct OnboardingView: View {
     }
 }
 
-/// Datos de una diapositiva.
+// Datos de las slides.
 private struct Slide {
     let title: String
     let text: String
@@ -133,7 +133,7 @@ private struct SlideView: View {
     }
 }
 
-/// Pone el ícono a la derecha del texto ("Continuar >").
+// Pone el ícono a la derecha del texto ("Continuar").
 private struct TrailingIconLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 8) {

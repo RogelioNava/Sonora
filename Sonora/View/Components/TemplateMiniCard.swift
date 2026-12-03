@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Tarjeta pequeña del carrusel "Tus rincones" en Inicio.
+// Tarjeta pequeña del carrusel "Tus rincones" (acceso rápido a plantillas).
 struct TemplateMiniCard: View {
     let template: Template
 

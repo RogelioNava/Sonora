@@ -66,6 +66,17 @@ final class PlayerViewModel: ObservableObject {
         isPlaying && template?.id == other.id
     }
 
+    /// Hay algo que reiniciar: la música o el temporizador ya avanzaron.
+    var canRestart: Bool {
+        template != nil && (timerElapsed > 0 || currentIndex > 0 || elapsed > 1 || sessionFinished)
+    }
+
+    /// "Reiniciar sesión": primera canción y temporizador en cero, y vuelve a sonar.
+    func restartSession() {
+        guard let template else { return }
+        start(template, restart: true)
+    }
+
     /// Segundos que faltan de la sesión; nil si no hay temporizador.
     var timerRemaining: Int? {
         guard let total = template?.timer.totalSeconds else { return nil }

@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Acerca de Sonora: la historia de la app y los créditos de la música.
+// Acerca de Sonora y créditos necesarios.
 struct AboutView: View {
     @AppStorage(StorageKeys.hasSeenOnboarding) private var hasSeenOnboarding = false
 
@@ -64,7 +64,7 @@ struct AboutView: View {
                         .overlay { Capsule().stroke(Color.arena, lineWidth: 1) }
                 }
 
-                // Créditos: las licencias Creative Commons piden reconocer a los artistas.
+                // Créditos para licencias Creative Commons.
                 Text("La música viene de Jamendo a través de Openverse, con licencias Creative Commons. Cada canción pertenece a su artista.\n\nSonido de viento: “Wind in Pine Trees, Soft Rustle, Slaley Forest” por Hear_it_use_it (Freesound), CC BY 4.0. Lluvia, café, bosque y vinilo: Freesound y Pixabay, de uso libre.")
                     .font(.texto(11))
                     .foregroundStyle(Color.textoSecundario)

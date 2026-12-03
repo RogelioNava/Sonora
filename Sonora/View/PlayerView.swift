@@ -5,10 +5,10 @@
 
 import SwiftUI
 
-/// Reproductor: Rincón Lo-Fi, canción actual, mezcla de sonidos y temporizador
-/// de la plantilla activa (la última que se puso a sonar).
+// Reproductor: Rincón Lo-Fi, canción actual, mezcla de sonidos y temporizador de la última que se puso a sonar.
 struct PlayerView: View {
     @EnvironmentObject private var player: PlayerViewModel
+    @State private var confirmsRestart = false
 
     var body: some View {
         Group {
@@ -38,9 +38,20 @@ struct PlayerView: View {
         .background(Color.fondo)
         .navigationTitle("Reproductor")
         .toolbar(.hidden, for: .navigationBar)
+        .alert("¿Reiniciar la sesión?", isPresented: $confirmsRestart) {
+            Button("Reiniciar", role: .destructive) { player.restartSession() }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Volverás a la primera canción y perderás el avance del temporizador.")
+        }
     }
 
-    /// Aviso amable (falta un sonido, falló la música…) que se puede cerrar.
+    // Reiniciar siempre pide confirmación: el ícono no tiene texto y no se puede deshacer.
+    private func restartTapped() {
+        confirmsRestart = true
+    }
+
+    // Avisos al usuario.
     private func noticeBanner(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "info.circle")
@@ -59,7 +70,7 @@ struct PlayerView: View {
         .background(Color.durazno.opacity(0.7), in: RoundedRectangle(cornerRadius: 14))
     }
 
-    // MARK: - Secciones
+    // Secciones del reproductor.
 
     private func roomHeader(_ template: Template) -> some View {
         // La imagen va como overlay de un marco fijo: con scaledToFill sola, su ancho real
@@ -87,11 +98,10 @@ struct PlayerView: View {
                     .padding(16)
             }
             .overlay(alignment: .topTrailing) {
-                // Lápiz: edita la plantilla que está sonando.
                 NavigationLink {
                     TemplateEditorView(template: template)
                 } label: {
-                    Image(systemName: "pencil")
+                    Image(systemName: "pencil") // Lápiz: editar la plantilla.
                         .foregroundStyle(Color.cafeOscuro)
                         .frame(width: 40, height: 40)
                         .background(.white.opacity(0.85), in: Circle())
@@ -135,6 +145,19 @@ struct PlayerView: View {
 
                 Spacer()
 
+                // Reiniciar sesión, junto al corazón: los dos actúan sobre el ambiente, no la canción.
+                // Siempre visible (atenuado si no hay nada que reiniciar) para que el corazón no se mueva.
+                Button(action: restartTapped) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(Color.textoPrincipal)
+                }
+                .disabled(!player.canRestart)
+                .opacity(player.canRestart ? 1 : 0.35)
+                .accessibilityLabel("Reiniciar sesión")
+                .accessibilityHint("Vuelve a la primera canción y pone el temporizador en cero")
+                .padding(.trailing, 8)
+
                 Button {
                     player.template?.isFavorite.toggle()
                 } label: {
@@ -149,7 +172,7 @@ struct PlayerView: View {
             VStack(spacing: 2) {
                 Slider(value: $player.elapsed,
                        in: 0...Double(max(player.currentTrack?.duration ?? 1, 1))) { editing in
-                    // Mientras se arrastra no se actualiza; al soltar, salta a ese punto.
+                    // Mientras se arrastra no se actualiza, solo al soltar.
                     player.isSeeking = editing
                     if !editing { player.seek(to: player.elapsed) }
                 }
@@ -166,7 +189,7 @@ struct PlayerView: View {
                 .monospacedDigit()
             }
 
-            // Anterior / reproducir / siguiente.
+            // Acciones del reproductor.
             HStack(spacing: 40) {
                 Button(action: player.previous) {
                     Image(systemName: "chevron.left")
@@ -235,7 +258,7 @@ struct PlayerView: View {
                                isSelected: template.timer.duration == minutes) {
                         player.setTimer(minutes: minutes)
                     }
-                    .environment(\.colorScheme, .light) // el fondo amarillo no cambia de noche
+                    .environment(\.colorScheme, .light)
                 }
             }
         }
@@ -244,9 +267,7 @@ struct PlayerView: View {
         .background(Color.amarillo.opacity(0.6), in: RoundedRectangle(cornerRadius: 20))
     }
 
-    // MARK: - Ayudas
-
-    /// "Quedan 24:13 · Enfoque 9:02", "¡Sesión completada!", etc.
+    // Ayudas
     private var timerStatus: String {
         if player.sessionFinished { return "¡Sesión completada! Pulsa play para otra." }
         guard let remaining = player.timerRemaining else {

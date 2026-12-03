@@ -28,7 +28,8 @@ struct OpenverseService {
         }
     }
 
-    /// Busca canciones completas de Jamendo. Con el texto vacío trae el catálogo lo-fi inicial.
+    // Busca canciones de Jamendo.
+    // Catálogo lo-fi por default.
     func searchTracks(_ text: String) async throws -> [Track] {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
 

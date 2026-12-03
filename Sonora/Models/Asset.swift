@@ -2,46 +2,43 @@
 //  Asset.swift
 //  Sonora
 //
-//  Registro único de recursos. Los IDs coinciden con el inventario de
-//  docs/Sonora-guia-de-assets-iOS.md. Las vistas piden el recurso por su ID y
-//  no saben si es local o viene de una API.
+//  Registro de recursos. Las vistas piden el recurso por su ID.
 //
 
 import Foundation
 
+// Conexión con Jamendo desde Openverse.
 enum AssetAPI: String {
     case jamendo
     case magnific
 }
 
 enum AssetSource: Hashable {
-    /// Image Set o Color Set en Assets.xcassets (Marca/, Ilustraciones/, Colores/).
-    case catalog
-    /// Archivo en Resources/ (audio, fuentes, GIF). Xcode lo copia a la raíz de Sonora.app.
+    case catalog // Catalogo de recursos.
     case bundle(ext: String)
-    /// Recurso servido por una API. La app guarda solo el ID del proveedor, nunca la clave.
-    case remote(AssetAPI, id: String)
+    case remote(AssetAPI, id: String) // Recursos de la API.
 }
 
 struct Asset: Hashable {
     let id: String
     let source: AssetSource
 
-    /// URL del archivo empaquetado; nil si es de catálogo, remoto o aún no se entregó.
+    // URL del audio.
     var bundleURL: URL? {
+        // Verifica si se recibió o no.
         guard case .bundle(let ext) = source else { return nil }
         return Bundle.main.url(forResource: id, withExtension: ext)
     }
 }
 
 extension Asset {
-    // Imágenes: Image(Asset.milo.id)
+    // Imágenes.
     static let milo = Asset(id: "marca_milo", source: .catalog)
     static let rinconLofi = Asset(id: "ilustracion_rincon_lofi", source: .catalog)
 
-    // Capas ambientales, en el orden de la mezcla: Lluvia, Café, Bosque, Viento, Vinilo.
+    // Capas ambientales.
     static let ambientLayers = ["lluvia", "cafe", "bosque", "viento", "vinilo"]
         .map { Asset(id: "ambiente_\($0)", source: .bundle(ext: "m4a")) }
-
+                                    // Alarma.
     static let chimes = Asset(id: "aviso_campanillas", source: .bundle(ext: "m4a"))
 }

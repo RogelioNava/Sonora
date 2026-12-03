@@ -5,13 +5,13 @@
 
 import SwiftUI
 
-/// Fila de una canción: portada, título y "artista · duración".
+// Fila de una canción: portada, título y "artista · duración".
 struct TrackRowView: View {
     let track: Track
 
     var body: some View {
         HStack(spacing: 12) {
-            // La portada llega por internet; mientras tanto (o si falla) se ve una nota musical.
+            // La portada llega de la API (con interneT).
             AsyncImage(url: track.coverURL) { image in
                 image.resizable().scaledToFill()
             } placeholder: {

@@ -5,9 +5,10 @@
 
 import SwiftUI
 
-/// Fila de un sonido ambiental: ícono, nombre, slider de volumen y, si se pide, switch.
-/// Recibe el sonido con @Binding, así los cambios llegan directo a la plantilla.
+// Fila de un sonido ambiental: ícono, nombre, slider de volumen y, si se pide, switch.
 struct SoundRow: View {
+    
+    // Recibe el sonido con @Binding para que los cambios se vean directo a la plantilla.
     @Binding var ambience: Ambience
     var showsToggle = true
 

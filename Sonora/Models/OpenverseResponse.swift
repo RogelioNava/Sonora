@@ -13,16 +13,19 @@ struct OpenverseResponse: Decodable {
 }
 
 struct OpenverseAudio: Decodable {
+    
     let id: String
     let title: String?
     let creator: String?
-    let duration: Int?       // milisegundos; a veces viene vacío
+    let duration: Int?       // Duración de la canción (milisegundos, a veces viene vacío).
     let url: String?
     let thumbnail: String?
 
-    /// nil si la canción no trae una URL de audio válida.
     var track: Track? {
+        
+        // nil si el URL de la canción no es válida.
         guard let url, let audioURL = URL(string: url) else { return nil }
+        
         return Track(
             id: id,
             title: title ?? "Sin título",

@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Botón principal: cápsula verde a todo lo ancho ("Guardar mi ambiente").
+// Botón principal "Guardar mi ambiente".
 struct PrimaryButton: View {
     let title: String
     var systemImage: String?

@@ -25,12 +25,21 @@ No hace falta configurar nada: la música viene de una API pública sin clave. P
 | --- | --- |
 | Splash | Logo de Sonora al abrir la app (continúa la pantalla de arranque de iOS) y la frase "Tu rincón para bajar el ritmo". |
 | Bienvenida | Tres diapositivas que solo aparecen la primera vez (se pueden repetir desde Ajustes). |
-| Inicio | Reanudar o reiniciar el ambiente favorito, ver las plantillas guardadas y crear una nueva. |
-| Reproductor | Música con anterior / play / siguiente y barra de progreso, volumen de cada sonido, temporizador con cuenta atrás. |
+| Inicio | Reproducir o pausar el ambiente favorito sin salir de Inicio (reanuda donde se quedó; su vinilo gira mientras suena). Las tarjetas abren el Reproductor sin empezar a sonar. Ver las plantillas guardadas y crear una nueva. |
+| Reproductor | Música con anterior / play / siguiente y barra de progreso, reiniciar sesión (↺ junto al corazón, con confirmación), volumen de cada sonido, temporizador con cuenta atrás. Reiniciar vive aquí y no en Inicio porque solo aquí se ve cuánto avanzó la sesión. |
 | Mis plantillas | Buscar, filtrar favoritas, reproducir, editar, duplicar y eliminar (con confirmación). |
 | Nuevo / Editar ambiente | Vinilo, nombre (máx. 32 caracteres), propósito, playlist, mezcla de sonidos, temporizador, intervalos y alarma. |
 | Elige una melodía | Busca canciones y arma la playlist: agregar, quitar y reordenar. |
 | Configuración y Acerca de | Volumen general, retomar la última sesión, apariencia nocturna, alarma y la historia de la app. |
+
+### Ajustes posteriores de UX/UI
+
+Después de las revisiones en equipo se hicieron estos ajustes para mejorar la experiencia y la interfaz:
+
+- **Una sola regla en Inicio:** los botones actúan en la misma pantalla y las tarjetas llevan a otra. Play/pausa ya no cambia al Reproductor; tocar la tarjeta del ambiente favorito o las del carrusel abre el Reproductor sin empezar a sonar.
+- **Sin botones Reanudar y Reiniciar en Inicio:** reanudar ya lo hace play/pausa, y reiniciar se movió al Reproductor (↺ junto al corazón), donde se ve cuánto avanzó la sesión. Pide confirmación porque no se puede deshacer, y aparece atenuado cuando no hay nada que reiniciar.
+- **Vinilo animado:** el disco de "Mi ambiente favorito" gira mientras suena y se detiene al pausar (no gira si el iPhone tiene activado "Reducir movimiento").
+- **Configuración más limpia:** Milo aparece en un círculo, se quitó la etiqueta "Tu cuenta" y el pie muestra el logo de Sonora, con versión nocturna.
 
 ## Arquitectura
 
@@ -88,3 +97,10 @@ Los audios se recortaron, se nivelaron y se unieron en bucle para la app.
 ## Nota sobre los commits
 
 Algunos commits se realizaron bajo el nombre de iOS Lab UPMX por el equipo donde se desarrolló el proyecto pero fueron realizados por Nadia Villegas.
+
+## Asistencia de IA
+
+El desarrollo de este proyecto empleó asistencia de IA para ajustes en la programación y en la implementación y el diseño de la UI:
+
+- **Claude Opus 5.5** de Anthropic, en Claude Code.
+- **Figma Make**, la herramienta de IA de Figma con la que se hizo el [prototipo](https://fir-author-95884995.figma.site/).

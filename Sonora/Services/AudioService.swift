@@ -5,35 +5,34 @@
 //  Dos tipos de reproductor:
 //  - AVPlayer para la música por streaming (URL de Openverse/Jamendo).
 //  - Un AVAudioPlayer por capa ambiental local, en loop infinito, sonando a la vez.
-//  Si falta un archivo o falla el streaming, avisa con un callback; nunca crashea.
-//
+//  - Aviso de errores si hay falla en la conexión.
 
 import AVFoundation
 
 final class AudioService {
     private let musicPlayer = AVPlayer()
-    private var layers: [String: AVAudioPlayer] = [:]   // id del sonido → reproductor
+    private var layers: [String: AVAudioPlayer] = [:]   // id del sonido para que se muestre en el reproductor.
     private var chimesPlayer: AVAudioPlayer?
     private var statusObservation: NSKeyValueObservation?
     private var fadeTimer: Timer?
-    private var fadeID = 0   // cambia con cada fundido nuevo o cancelado
+    private var fadeID = 0   // Para las transiciones entre enfoque y pausa/play.
 
-    /// Segundos reproducidos de la canción actual (cada medio segundo).
+    // Segundos reproducidos de la canción actual.
     var onProgress: ((Double) -> Void)?
-    /// La canción terminó.
+    // Término de la canción.
     var onTrackEnd: (() -> Void)?
-    /// La canción no se pudo reproducir (sin internet, URL caída…).
+    // La canción no se pudo reproducir (sin internet, URL caída…).
     var onMusicError: (() -> Void)?
 
     init() {
         do {
-            // .playback: suena aunque el iPhone esté en silencio y con la pantalla bloqueada.
+            // .playback - suena aunque el iPhone esté en silencio y con la pantalla bloqueada.
             try AVAudioSession.sharedInstance().setCategory(.playback)
         } catch {
             print("No se pudo configurar la sesión de audio: \(error)")
         }
 
-        // Los callbacks de AVFoundation llegan en la cola principal; Task los pasa al MainActor.
+        // Callbacks de AVFoundation.
         musicPlayer.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600),
                                             queue: .main) { [weak self] time in
             Task { @MainActor [weak self] in self?.onProgress?(time.seconds) }
@@ -48,8 +47,7 @@ final class AudioService {
         }
     }
 
-    // MARK: - Música
-
+    // Arreglos en la música.
     func loadTrack(_ url: URL) {
         let item = AVPlayerItem(url: url)
         statusObservation = item.observe(\.status) { [weak self] item, _ in
@@ -70,9 +68,8 @@ final class AudioService {
         musicPlayer.pause()
     }
 
-    /// Sube (fadeIn) o baja la música poco a poco; AVPlayer no trae fundido propio.
-    /// Al terminar de bajar, pausa la música. `completion` se llama al acabar el fundido
-    /// (no se llama si otro fundido, play o pausa lo interrumpe).
+    // Sube (fadeIn) o baja la música poco a poco.
+    // Al terminar de bajar, pausa la música.
     func fadeMusic(fadeIn: Bool, to volume: Double, seconds: Double = 3, completion: (() -> Void)? = nil) {
         cancelFade()
         if fadeIn && musicPlayer.timeControlStatus != .playing {
@@ -111,10 +108,8 @@ final class AudioService {
         musicPlayer.volume = Float(volume)
     }
 
-    // MARK: - Capas ambientales
-
-    /// Ajusta las capas a la mezcla: crea las que hacen falta, cambia volúmenes y
-    /// quita las apagadas. Devuelve los nombres de los sonidos cuyo archivo no existe.
+    // Arreglos en las capas ambientales
+    //Ajusta las capas a la mezcla: crea las que hacen falta, cambia volúmenes y quita las apagadas.
     func updateLayers(_ ambiences: [Ambience], master: Double, isPlaying: Bool) -> [String] {
         var missing: [String] = []
 
@@ -148,7 +143,7 @@ final class AudioService {
             }
         }
 
-        // Capas que ya no están en la mezcla.
+        // Capas que apagadas.
         let ids = Set(ambiences.map(\.id))
         for id in layers.keys where !ids.contains(id) {
             layers[id]?.stop()
@@ -157,8 +152,7 @@ final class AudioService {
         return missing
     }
 
-    // MARK: - Todo
-
+    // Reproductor.
     func stopAll() {
         musicPlayer.pause()
         musicPlayer.replaceCurrentItem(with: nil)
@@ -166,7 +160,7 @@ final class AudioService {
         layers = [:]
     }
 
-    /// Campanillas de la alarma. Devuelve cuánto duran, o nil si falta el archivo.
+    // Alarma. Devuelve cuánto duran, o nil si falta el archivo.
     @discardableResult
     func playChimes(volume: Double) -> TimeInterval? {
         guard let url = Asset.chimes.bundleURL,
@@ -175,7 +169,7 @@ final class AudioService {
         }
         player.volume = Float(volume)
         player.play()
-        chimesPlayer = player      // se guarda para que no se libere mientras suena
+        chimesPlayer = player      // Se guarda para que no se libere mientras suena.
         return player.duration
     }
 }

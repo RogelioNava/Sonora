@@ -5,17 +5,15 @@
 
 import SwiftUI
 
-/// Tarjeta de una plantilla en la cuadrícula de Mis plantillas.
-/// "Editar" usa NavigationLink(value:); la pantalla que la contiene define el destino.
+/// Tarjeta de una plantilla.
 struct TemplateCard: View {
     let template: Template
-    var isPlaying = false            // muestra pausa si esta plantilla está sonando
+    var isPlaying = false            // Muestra pausa si esta plantilla está sonando.
     let onPlay: () -> Void
     let onFavorite: () -> Void
     let onDuplicate: () -> Void
     let onDelete: () -> Void
 
-    /// "Piano lento · Lluvia + Vinilo": primera canción y los dos sonidos más altos.
     private var subtitle: String {
         let music = template.playlist.first?.title ?? "Sin canciones"
         let sounds = template.ambiences
@@ -85,12 +83,12 @@ struct TemplateCard: View {
         .buttonStyle(.plain)
     }
 
-    /// Parte de color con el ícono del propósito, arcos decorativos y botón de play.
+    // Color e ícono del propósito, arcos decorativos y botón de play.
     private var cover: some View {
         ZStack(alignment: .bottomTrailing) {
             template.purpose.color
 
-            // Arcos decorativos que asoman por la esquina inferior izquierda.
+            // Arcos decorativos.
             ZStack {
                 Circle().stroke(.white.opacity(0.45), lineWidth: 2).frame(width: 90)
                 Circle().stroke(.white.opacity(0.45), lineWidth: 2).frame(width: 60)

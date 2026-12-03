@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Encabezado de sección: etiqueta pequeña en mayúsculas y título en Lora ("MÚSICA / Elige una melodía").
+// Encabezado de sección.
 struct SectionHeader: View {
     let label: String
     let title: String

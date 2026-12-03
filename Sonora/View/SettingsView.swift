@@ -97,19 +97,15 @@ struct SettingsView: View {
     private var accountCard: some View {
         HStack(spacing: 14) {
             Color.clear
-                .frame(width: 110, height: 64)
+                .frame(width: 64, height: 64)
                 .overlay {
                     Image(.marcaMilo).resizable().scaledToFill()
                 }
                 .background(Color.durazno.opacity(0.4))
-                .clipShape(Capsule())
+                .clipShape(Circle())
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("TU CUENTA")
-                    .font(.texto(10, .semiBold))
-                    .tracking(1.5)
-                    .foregroundStyle(Color.textoSecundario)
                 Text("Invitado curioso")
                     .font(.titulo(17))
                     .foregroundStyle(Color.textoPrincipal)
@@ -140,13 +136,11 @@ struct SettingsView: View {
 
     private var footer: some View {
         VStack(spacing: 8) {
-            Image(.marcaMilo)
+            // Logo de la app; tiene versión nocturna (letras crema).
+            Image(.marcaLogo)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 140, height: 150)
-                .background(Color.durazno.opacity(0.35),
-                            in: UnevenRoundedRectangle(topLeadingRadius: 70, bottomLeadingRadius: 16,
-                                                       bottomTrailingRadius: 16, topTrailingRadius: 70))
+                .frame(width: 120)
                 .accessibilityHidden(true)
             Text("Sonora 1.0 · Hecho despacio")
                 .font(.texto(11))
