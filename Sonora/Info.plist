@@ -6,6 +6,13 @@
 	<array>
 		<string>es</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>color_splash</string>
+		<key>UIImageName</key>
+		<string>splash_logo</string>
+	</dict>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

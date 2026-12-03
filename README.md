@@ -23,6 +23,7 @@ No hace falta configurar nada: la música viene de una API pública sin clave. P
 
 | Pantalla | Qué permite |
 | --- | --- |
+| Splash | Logo de Sonora al abrir la app (continúa la pantalla de arranque de iOS) y la frase "Tu rincón para bajar el ritmo". |
 | Bienvenida | Tres diapositivas que solo aparecen la primera vez (se pueden repetir desde Ajustes). |
 | Inicio | Reanudar o reiniciar el ambiente favorito, ver las plantillas guardadas y crear una nueva. |
 | Reproductor | Música con anterior / play / siguiente y barra de progreso, volumen de cada sonido, temporizador con cuenta atrás. |

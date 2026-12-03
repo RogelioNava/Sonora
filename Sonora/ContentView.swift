@@ -15,26 +15,40 @@ struct ContentView: View {
     @AppStorage(StorageKeys.lastTemplateID) private var lastTemplateID = ""
     @AppStorage(StorageKeys.nightMode) private var nightMode = false
     @State private var selectedTab = AppTab.home
+    @State private var showsSplash = true
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            NavigationStack { HomeView(selectedTab: $selectedTab) }
-                .tabItem { Label("Inicio", systemImage: "house") }
-                .tag(AppTab.home)
+        ZStack {
+            TabView(selection: $selectedTab) {
+                NavigationStack { HomeView(selectedTab: $selectedTab) }
+                    .tabItem { Label("Inicio", systemImage: "house") }
+                    .tag(AppTab.home)
 
-            NavigationStack { PlayerView() }
-                .tabItem { Label("Reproductor", systemImage: "play") }
-                .tag(AppTab.player)
+                NavigationStack { PlayerView() }
+                    .tabItem { Label("Reproductor", systemImage: "play") }
+                    .tag(AppTab.player)
 
-            NavigationStack { TemplateListView(selectedTab: $selectedTab) }
-                .tabItem { Label("Plantillas", systemImage: "square.grid.2x2") }
-                .tag(AppTab.templates)
+                NavigationStack { TemplateListView(selectedTab: $selectedTab) }
+                    .tabItem { Label("Plantillas", systemImage: "square.grid.2x2") }
+                    .tag(AppTab.templates)
 
-            NavigationStack { SettingsView() }
-                .tabItem { Label("Ajustes", systemImage: "gearshape") }
-                .tag(AppTab.settings)
+                NavigationStack { SettingsView() }
+                    .tabItem { Label("Ajustes", systemImage: "gearshape") }
+                    .tag(AppTab.settings)
+            }
+            .tint(.accion)
+
+            // Splash encima de las pestañas; se desvanece y deja ver la app.
+            if showsSplash {
+                SplashView()
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
         }
-        .tint(.accion)
+        .task {
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(.easeOut(duration: 0.5)) { showsSplash = false }
+        }
         // Apariencia nocturna: encendida fuerza el modo oscuro; apagada sigue al iPhone (nil).
         .preferredColorScheme(nightMode ? .dark : nil)
         // Al abrir la app: prepara la última plantilla y, si el ajuste lo pide, la pone a sonar.
@@ -53,7 +67,7 @@ struct ContentView: View {
         .onChange(of: player.template) { player.save(to: store) }
         // La bienvenida se muestra mientras no se haya visto (o si se pide repetirla en Ajustes).
         .fullScreenCover(isPresented: Binding(
-            get: { !hasSeenOnboarding },
+            get: { !hasSeenOnboarding && !showsSplash },   // la bienvenida espera al splash
             set: { hasSeenOnboarding = !$0 }
         )) {
             OnboardingView()
